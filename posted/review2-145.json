@@ -1,0 +1,37 @@
+{
+ "commit_id": "8f03b9abf132f9ed344e0137bb7a42f27a345a37",
+ "event": "COMMENT",
+ "body": "Following up on my earlier review: I migrated two real pipelines with this guide and ran them before and after.\n\n**What I ran:**\n\n- **Pipelines:** the template generated at nf-core/tools 9ae33b4, and nf-core/demo at `master`.\n- **Migration:** each was migrated step by step from the guide, with the completion-handler fix from my earlier review. The plugin was built from `main` at af8031e and installed as 0.7.0, because 1.0.0 isn't released yet.\n- **Runs:**\n  - `-profile test,conda`, before and after the migration, on Nextflow 25.10.4 and 26.10.7;\n  - on 26.10.7 only, an unknown `--genome`, `--version`, `--email` with `--plaintext_email` (no mail server), and a positional argument.\n\n**Same before and after, on both pipelines and both versions:**\n\n- the output files;\n- the software versions file, byte for byte;\n- the MultiQC workflow summary;\n- the `--version` output and the positional-argument warning;\n- the unknown-genome message, plus the beta warning.\n\n**Better after:** with `--email` on a machine with neither `sendmail` nor `mail`, the template's own handler fails (`Failed to invoke workflow.onComplete`) and writes no pipeline report. The migrated pipelines log a warning and write `pipeline_report.html` and `.txt`.\n\n**Needs a change, as suggested inline:**\n\n- **Citations:** nf-core/demo fills in `toolCitationText()` and `toolBibliographyText()`. With the guide's `meta` override, its methods description loses its tool list and bibliography. Passing the pipeline's own functions instead gives the same methods text as before the migration. I ran that too.\n- **Lint:** after deleting `assets/sendmail_template.txt`, `nf-core pipelines lint` fails on `files_exist` until nf-core/tools includes nf-core/tools#3870. With an ignore in `.nf-core.yml`, the template lints as before, and nf-core/demo keeps the same 6 failures it already had.\n- **Parameters JSON:** `dumpParametersToJSON()` leaves out parameters whose value is null (`email`, `multiqc_config`, \u2026), where the template wrote them as `null`.\n- **Beta warning:** the template calls `genomeExistsError()` at every start, so every run of a migrated pipeline logs its beta warning.\n\nOn 25.10.4, both pipelines need the default parser for their test profile. With `NXF_SYNTAX_PARSER=v2`, `input` from `conf/test.config` isn't applied, before and after the migration alike, so that's unrelated to the plugin.\n",
+ "comments": [
+  {
+   "path": "docs/migrations/template-utilities.md",
+   "line": 187,
+   "side": "RIGHT",
+   "body": "nf-core/demo fills these in. With the empty override, its MultiQC methods section lost the tool list and bibliography. This version, with the same clean-up the template applied, gave the same methods text as before the migration.\n\n````suggestion\nThe plugin defaults `tool_citations` to `No tools used in the workflow.` and `tool_bibliography` to `No bibliography entries found.`, where the template defaults both to an empty string. Pass the `meta` override above to keep the template output. If your pipeline filled in its own `toolCitationText()` and `toolBibliographyText()`, pass those instead of the empty strings, or the methods description loses its tools and references:\n\n```nextflow\ninclude { toolCitationText; toolBibliographyText } from '../subworkflows/local/utils_nfcore_<pipeline>_pipeline'\n\ndef methods_text = methodsDescriptionText(file(\"${projectDir}/assets/methods_description_template.yml\"), [:], [tool_citations: toolCitationText().replaceAll(', \\\\.', '.').replaceAll('\\\\. \\\\.', '.').replaceAll(', \\\\.', '.'), tool_bibliography: toolBibliographyText()])\n```\n The template file itself stays in the pipeline, and may be on a remote file system.\n````"
+  },
+  {
+   "path": "docs/migrations/template-utilities.md",
+   "line": 105,
+   "side": "RIGHT",
+   "body": "In the template and nf-core/demo runs, the plugin's JSON left out the null params (`email`, `multiqc_config`, \u2026). It writes with `excludeNulls()`.\n\n````suggestion\nA null `outdir` returns without writing. Errors are logged, not thrown, and the temporary file is written under `java.io.tmpdir`. Parameters whose value is null are left out of the file, where the template wrote them as `null`.\n````"
+  },
+  {
+   "path": "docs/migrations/template-utilities.md",
+   "line": 215,
+   "side": "RIGHT",
+   "body": "Seen in the template and nf-core/demo runs with `--email` and no mail server. This is worth saying, as it is a fix.\n\n````suggestion\n- Delivery goes through Nextflow's `sendMail()` with a 30-second limit, configured by the `mail` scope (SMTP or SES) as for `nextflow run -N`. A delivery failure is a warning, not a failure.\n- **No mail program is no longer fatal.** On a machine with neither `sendmail` nor `mail`, the template's handler failed (`Failed to invoke workflow.onComplete`) and wrote no pipeline report. The plugin warns and still writes `pipeline_report.html` and `.txt`.\n````"
+  },
+  {
+   "path": "docs/migrations/template-utilities.md",
+   "line": 250,
+   "side": "RIGHT",
+   "body": "The template calls it at every start (`validateInputParameters()`), so in the migrated template and nf-core/demo every run printed `WARN: genomeExistsError() is beta: \u2026`.\n\n````suggestion\n- Replace the local `genomeExistsError()` with the plugin's `genomeExistsError(params.genome)`. It takes the genome key, reads `params.genomes` from the session and throws an `AbortOperationException` with the template's message when the key is missing. A null or `'null'` genome, or an empty `genomes` map, passes. It is **beta**: its arguments may change in a minor release, and its first call in a run logs a warning. The template calls it at every start, so every run of a migrated pipeline logs that warning ([ADR-0003](https://github.com/nf-core/nf-core-utils/blob/main/docs/adr/0003-beta-functions.md)). Keep the local copy if you need a fixed signature.\n````"
+  },
+  {
+   "path": "docs/migrations/template-utilities.md",
+   "line": 272,
+   "side": "RIGHT",
+   "body": "After deleting the sendmail template, `nf-core pipelines lint` fails on `files_exist`, because nf-core/tools still lists the file. nf-core/tools#3870 removes it from the lint checks. With this ignore, the migrated template lints as before.\n\n````suggestion\nOnce your pipeline calls the plugin, delete the local copies, the `utils_nextflow_pipeline` and `utils_nfcore_pipeline` entries in `modules.json`, and `assets/sendmail_template.txt`. Keep `assets/email_template.html` and `assets/email_template.txt`. Check `nf-core pipelines lint` afterwards. Until nf-core/tools includes nf-core/tools#3870, lint still expects `assets/sendmail_template.txt`: list it under `lint: files_exist:` and `lint: files_unchanged:` in `.nf-core.yml`.\n````"
+  }
+ ]
+}

@@ -1,0 +1,85 @@
+
+
+                                          ,--./,-.
+          ___     __   __   __   ___     /,-._.--~\ 
+    |\ | |__  __ /  ` /  \ |__) |__         }  {
+    | \| |       \__, \__/ |  \ |___     \`-._,-`-,
+                                          `._,._,'
+
+    nf-core/tools version 4.2.2 - https://nf-co.re
+
+
+
+INFO     Testing pipeline: <scratch>/demo-src                           
+
+ERROR    Pipeline repository not found in /var/folders/yw/ggb7hm6j66s8ktsynjfg0jqm0000gn/T/tmp9fjay41s/nf-core-demo                                                                                     
+INFO     Saving metadata file to '/var/folders/yw/ggb7hm6j66s8ktsynjfg0jqm0000gn/T/tmp9fjay41s/nf-core-demo'                                                                                            
+INFO     Generated container configs for the pipeline.                                                                                                                                                  
+INFO     Generated container configs for the pipeline.                                                                                                                                                  
+
+
+
+
+
+
+╭─ [?] 3 Pipeline Tests Ignored ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                                                                                                                                      │
+│ files_exist: File is ignored: .github/workflows/linting_comment.yml                                                                                                                                  │
+│ files_unchanged: File ignored due to lint config: .github/workflows/branch.yml                                                                                                                       │
+│ files_unchanged: File ignored due to lint config: .github/workflows/linting.yml                                                                                                                      │
+│                                                                                                                                                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ [!] 4 Pipeline Test Warnings ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                                                                                                                                      │
+│ nextflow_config: Config variable not found: manifest.diagram                                                                                                                                         │
+│ nextflow_config: Config manifest.version should end in dev: 1.2.0                                                                                                                                    │
+│ pipeline_todos: TODO string in CONTRIBUTING.md: Add any pipeline specific contribution guidelines here, such as coding styles, procedures, checklists etc.                                           │
+│ nfcore_yml: nf-core version in .nf-core.yml is not set to the latest version. Should be 4.2.2 but was 4.0.2                                                                                          │
+│                                                                                                                                                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ [✗] 6 Pipeline Tests Failed ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                                                                                                                                      │
+│ files_unchanged: .github/workflows/pr-comment.yml does not match the template                                                                                                                        │
+│ files_unchanged: assets/nf-core-demo_logo_light.png does not match the template                                                                                                                      │
+│ files_unchanged: docs/images/nf-core-demo_logo_light.png does not match the template                                                                                                                 │
+│ files_unchanged: .gitignore does not match the template                                                                                                                                              │
+│ container_configs: conf/containers_conda_lock_files_amd64.config is out of date – please regenerate the container configuration files.                                                               │
+│ container_configs: conf/containers_conda_lock_files_arm64.config is out of date – please regenerate the container configuration files.                                                               │
+│                                                                                                                                                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+╭─ [!] 3 Module Test Warnings ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│             ╷                            ╷                                                                                                                                                           │
+│ Module name │ File path                  │ Test message                                                                                                                                              │
+│╶────────────┼────────────────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╴│
+│ fastqc      │ modules/nf-core/fastqc     │ module_version: New version available                                                                                                                     │
+│ multiqc     │ modules/nf-core/multiqc    │ module_version: New version available                                                                                                                     │
+│ seqtk/trim  │ modules/nf-core/seqtk/trim │ module_version: New version available                                                                                                                     │
+│             ╵                            ╵                                                                                                                                                           │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+╭─ [!] 5 Subworkflow Test Warnings ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│                            ╷                                                        ╷                                                                                                                │
+│ Subworkflow name           │ File path                                              │ Test message                                                                                                   │
+│╶───────────────────────────┼────────────────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────╴│
+│ utils_nfcore_demo_pipeline │ subworkflows/local/utils_nfcore_demo_pipeline/main.nf  │ main_nf_include_used: Included component 'paramsHelp' not used in main.nf                                      │
+│ utils_nfcore_demo_pipeline │ subworkflows/local/utils_nfcore_demo_pipeline/meta.yml │ meta_yml_exists: Subworkflow meta.yml does not exist                                                           │
+│ utils_nextflow_pipeline    │ subworkflows/nf-core/utils_nextflow_pipeline           │ subworkflow_version: New version available                                                                     │
+│ utils_nfcore_pipeline      │ subworkflows/nf-core/utils_nfcore_pipeline             │ subworkflow_version: New version available                                                                     │
+│ utils_nfschema_plugin      │ subworkflows/nf-core/utils_nfschema_plugin             │ subworkflow_version: New version available                                                                     │
+│                            ╵                                                        ╵                                                                                                                │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭───────────────────────╮
+│ LINT RESULTS SUMMARY  │
+├───────────────────────┤
+│ [✔] 231 Tests Passed  │
+│ [?]   3 Tests Ignored │
+│ [!]  12 Test Warnings │
+│ [✗]   6 Tests Failed  │
+╰───────────────────────╯
+
+Tip: Some of these linting errors can automatically be resolved with the following command:
+
+    nf-core pipelines lint --dir <scratch>/demo-src  --fix 
+files_unchanged --fix container_configs
+

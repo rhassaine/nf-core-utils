@@ -1,0 +1,311 @@
+################ template ok, Nextflow 26.10.7: exit before=0 after=0
+== output files (only in one side)
+== software versions
+== params json
+7,9d6
+<     "multiqc_config": null,
+<     "multiqc_title": null,
+<     "multiqc_logo": null,
+11d7
+<     "multiqc_methods_description": null,
+13,14d8
+<     "email": null,
+<     "email_on_fail": null,
+27,28d20
+<     "config_profile_contact": null,
+<     "config_profile_url": null,
+== MultiQC inputs (workflow summary, methods)
+-- workflow_summary_mqc.yaml
+32c32
+<         <dt>runName RUN</dt><dd><samp>romantic_lagrange</samp></dd>
+---
+>         <dt>runName RUN</dt><dd><samp>elated_brahmagupta</samp></dd>
+-- methods_description_mqc.yaml
+7c7
+< ## You inject any metadata in the Nextflow '[runName RUN, scriptId:6a1baf3071eeeb31c7cf56cc5e571265, scriptFile:RUNDIR/main.nf, scriptName:main.nf, repository:null, commitId:null, revision:null, start:DATE, complete:null, duration X
+---
+> ## You inject any metadata in the Nextflow '[runName RUN, scriptId:6624b67f4e13654fe187ce5263ef4d6a, scriptFile:RUNDIR/main.nf, scriptName:main.nf, repository:null, commitId:null, revision:null, start:DATE, complete:null, duration X
+== log (normalised, without the process lines)
+2d1
+< Downloading plugin nf-schema@2.7.3
+47,49c46
+< Downloading plugin nf-amazon@3.12.1
+< Creating env using conda: RUNDIR/modules/nf-core/fastqc/environment.yml [cache /work/conda-cache/env-c3836328458169bbd8cd153e60f82716]
+< Creating env using conda: RUNDIR/modules/nf-core/multiqc/environment.yml [cache /work/conda-cache/env-f38261e7a936bb104cd584afcb65fcda]
+---
+> WARN: genomeExistsError() is beta: its arguments and output may change in a minor release
+== output files (only in one side)
+== software versions
+diff: results3/runs/25.10.4/template-before-ok/results/pipeline_info/*software*versions.yml: No such file or directory
+== params json
+3,4d2
+<     "input": null,
+<     "genome": null,
+7,9d4
+<     "multiqc_config": null,
+<     "multiqc_title": null,
+<     "multiqc_logo": null,
+11d5
+<     "multiqc_methods_description": null,
+13,14d6
+<     "email": null,
+<     "email_on_fail": null,
+23,24d14
+<     "config_profile_name": null,
+<     "config_profile_description": null,
+27,28d16
+<     "config_profile_contact": null,
+<     "config_profile_url": null,
+== MultiQC inputs (workflow summary, methods)
+-- workflow_summary_mqc.yaml
+sed: results3/runs/25.10.4/template-before-ok/mqc_inputs/workflow_summary_mqc.yaml: No such file or directory
+sed: results3/runs/25.10.4/template-after-ok/mqc_inputs/workflow_summary_mqc.yaml: No such file or directory
+-- methods_description_mqc.yaml
+sed: results3/runs/25.10.4/template-before-ok/mqc_inputs/methods_description_mqc.yaml: No such file or directory
+sed: results3/runs/25.10.4/template-after-ok/mqc_inputs/methods_description_mqc.yaml: No such file or directory
+== log (normalised, without the process lines)
+4,6d3
+< WARN: Unrecognized config option 'process.publishDir.path'
+< WARN: Unrecognized config option 'process.publishDir.mode'
+< WARN: Unrecognized config option 'process.publishDir.saveAs'
+################ template genome: exit before=1 after=1
+44a45
+> WARN: genomeExistsError() is beta: its arguments and output may change in a minor release
+49c50
+< ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+---
+> ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -- Check script 'subworkflows/local/utils_nfcore_testpipeline_pipeline/main.nf' at line: 188 or see '.nextflow.log' file for more details
+################ template version: exit before=0 after=0
+################ template email: exit before=0 after=0
+48,50c48,50
+< ERROR ~ Failed to invoke `workflow.onComplete` event handler
+< 
+<  -- Check script 'subworkflows/local/utils_nfcore_testpipeline_pipeline/main.nf' at line: 168 or see '.nextflow.log' file for more details
+---
+> WARN: genomeExistsError() is beta: its arguments and output may change in a minor release
+> WARN: [nf-core/testpipeline] Could not send the summary e-mail to test@example.com: Cannot send email message -- Make sure you have installed `sendmail` or `mail` program or configure a mail SMTP server in the nextflow config file
+> -[nf-core/testpipeline] Pipeline completed successfully-
+-- pipeline_report.txt
+1c1,50
+< sed: results3/runs/26.10.7/template-before-email/results/pipeline_info/pipeline_report.txt: No such file or directory
+---
+> ----------------------------------------------------
+>                                         ,--./,-.
+>         ___     __   __   __   ___     /,-._.--~\
+>   |\ | |__  __ /  ` /  \ |__) |__         }  {
+>   | \| |       \__, \__/ |  \ |___     \`-._,-`-,
+>                                         `._,._,'
+>   nf-core/testpipeline v1.0.0dev
+> ----------------------------------------------------
+> Run Name RUN
+> 
+> ## nf-core/testpipeline execution completed successfully! ##
+> 
+> 
+> The workflow was completed at DATE (duration X
+> 
+> The command used to launch the workflow was as follows:
+> 
+>   nextflow run . -profile test,conda --outdir results --email test@example.com --plaintext_email
+> 
+> 
+> 
+> Pipeline Configuration:
+> -----------------------
+>  - runName RUN
+>  - launchDir: RUNDIR
+>  - workDir: RUNDIR/work
+>  - projectDir: RUNDIR
+-- pipeline_report.html
+1c1,63
+< sed: results3/runs/26.10.7/template-before-email/results/pipeline_info/pipeline_report.html: No such file or directory
+---
+> <html>
+> <head>
+>   <meta charset="utf-8">
+>   <meta http-equiv="X-UA-Compatible" content="IE=edge">
+>   <meta name="viewport" content="width=device-width, initial-scale=1">
+> 
+>   <meta name="description" content="nf-core/testpipeline: Template migration test">
+>   <title>nf-core/testpipeline Pipeline Report</title>
+> </head>
+> <body>
+> <div style="font-family: Helvetica, Arial, sans-serif; padding: 30px; max-width: 800px; margin: 0 auto;">
+> 
+> <img src="cid:nfcorepipelinelogo">
+> 
+> <h1>nf-core/testpipeline v1.0.0dev</h1>
+> <h2>Run Name RUN</h2>
+> 
+> 
+>     <div style="color: #3c763d; background-color: #dff0d8; border-color: #d6e9c6; padding: 15px; margin-bottom: 20px; border: 1px solid transparent; border-radius: 4px;">
+>         nf-core/testpipeline execution completed successfully!
+>     </div>
+>     
+> 
+> <p>The workflow was completed at <strong>DATE</strong> (duration X<strong>25.3s</strong>)</p>
+> <p>The command used to launch the workflow was as follows:</p>
+> <pre style="white-space: pre-wrap; overflow: visible; background-color: #ededed; padding: 15px; border-radius: 4px; margin-bottom:30px;">nextflow run . -profile test,conda --outdir results --email test@example.com --plaintext_email</pre>
+> 
+################ template positional: exit before=0 after=0
+48a49
+> WARN: genomeExistsError() is beta: its arguments and output may change in a minor release
+################ demo ok, Nextflow 26.10.7: exit before=0 after=0
+== output files (only in one side)
+== software versions
+== params json
+4d3
+<     "genome": null,
+7,9d5
+<     "multiqc_config": null,
+<     "multiqc_title": null,
+<     "multiqc_logo": null,
+11d6
+<     "multiqc_methods_description": null,
+14,15d8
+<     "email": null,
+<     "email_on_fail": null,
+28,29d20
+<     "config_profile_contact": null,
+<     "config_profile_url": null,
+== MultiQC inputs (workflow summary, methods)
+-- workflow_summary_mqc.yaml
+27c27
+<         <dt>runName RUN</dt><dd><samp>loving_fermi</samp></dd>
+---
+>         <dt>runName RUN</dt><dd><samp>naughty_goldstine</samp></dd>
+-- methods_description_mqc.yaml
+6c6
+< ## You inject any metadata in the Nextflow '[runName RUN, scriptId:f6f57a9eb782329076c9dfd0251114c1, scriptFile:RUNDIR/main.nf, scriptName:main.nf, repository:null, commitId:null, revision:null, start:DATE, complete:null, duration X
+---
+> ## You inject any metadata in the Nextflow '[runName RUN, scriptId:fa6f8abaee7b91a1c0479c4af0b96a14, scriptFile:RUNDIR/main.nf, scriptName:main.nf, repository:null, commitId:null, revision:null, start:DATE, complete:null, duration X
+12c12
+<   <p>Tools used in the workflow included: FastQC (Andrews 2010), SeqKit (Shen et al. 2016), cowpy (Buttars, et al. 2022), MultiQC (Ewels et al. 2016) .</p>
+---
+>   <p></p>
+19c19
+<     <li>Andrews S, (2010) FastQC, URL: https://www.bioinformatics.babraham.ac.uk/projects/fastqc/.</li> <li>Shen W, Le S, Li Y, Hu F (2016). SeqKit: A Cross-Platform and Ultrafast Toolkit for FASTA/Q File Manipulation. PLOS ONE 11(10): e0163962. doi: /10.1371/journal.pone.0163962</li> <li>Buttars, J., et al. (2022). URL: https://github.com/jeffbuttars/cowpy</li> <li>Ewels, P., Magnusson, M., Lundin, S., & Käller, M. (2016). MultiQC: summarize analysis results for multiple tools and samples in a single report. Bioinformatics, 32(19), 3047-3048. doi: /10.1093/bioinformatics/btw354</li>
+---
+>     
+== log (normalised, without the process lines)
+2d1
+< Downloading plugin nf-schema@2.7.2
+46,49c45
+< Creating env using conda: RUNDIR/modules/local/cowpy/environment.yml [cache /work/conda-cache/env-bd46e43e2a4c40c53f9db82e6530432e]
+< Creating env using conda: RUNDIR/modules/nf-core/seqtk/trim/environment.yml [cache /work/conda-cache/env-75d556232fc494e194758868f2d368c4]
+< Creating env using conda: RUNDIR/modules/nf-core/fastqc/environment.yml [cache /work/conda-cache/env-e88d3b603ce8089926a3a3fee5b86d02]
+< Creating env using conda: RUNDIR/modules/nf-core/multiqc/environment.yml [cache /work/conda-cache/env-2654238d16ef23fd95a83c884a662977]
+---
+> WARN: genomeExistsError() is beta: its arguments and output may change in a minor release
+== output files (only in one side)
+== software versions
+diff: results3/runs/25.10.4/demo-before-ok/results/pipeline_info/*software*versions.yml: No such file or directory
+== params json
+3,4d2
+<     "input": null,
+<     "genome": null,
+7,9d4
+<     "multiqc_config": null,
+<     "multiqc_title": null,
+<     "multiqc_logo": null,
+11d5
+<     "multiqc_methods_description": null,
+14,15d7
+<     "email": null,
+<     "email_on_fail": null,
+24,25d15
+<     "config_profile_name": null,
+<     "config_profile_description": null,
+28,29d17
+<     "config_profile_contact": null,
+<     "config_profile_url": null,
+== MultiQC inputs (workflow summary, methods)
+-- workflow_summary_mqc.yaml
+sed: results3/runs/25.10.4/demo-before-ok/mqc_inputs/workflow_summary_mqc.yaml: No such file or directory
+sed: results3/runs/25.10.4/demo-after-ok/mqc_inputs/workflow_summary_mqc.yaml: No such file or directory
+-- methods_description_mqc.yaml
+sed: results3/runs/25.10.4/demo-before-ok/mqc_inputs/methods_description_mqc.yaml: No such file or directory
+sed: results3/runs/25.10.4/demo-after-ok/mqc_inputs/methods_description_mqc.yaml: No such file or directory
+== log (normalised, without the process lines)
+################ demo genome: exit before=1 after=1
+47a48
+> WARN: genomeExistsError() is beta: its arguments and output may change in a minor release
+52c53
+< ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+---
+> ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -- Check script 'subworkflows/local/utils_nfcore_demo_pipeline/main.nf' at line: 182 or see '.nextflow.log' file for more details
+################ demo version: exit before=0 after=0
+################ demo email: exit before=0 after=0
+47,49c47,49
+< ERROR ~ Failed to invoke `workflow.onComplete` event handler
+< 
+<  -- Check script 'subworkflows/local/utils_nfcore_demo_pipeline/main.nf' at line: 163 or see '.nextflow.log' file for more details
+---
+> WARN: genomeExistsError() is beta: its arguments and output may change in a minor release
+> WARN: [nf-core/demo] Could not send the summary e-mail to test@example.com: Cannot send email message -- Make sure you have installed `sendmail` or `mail` program or configure a mail SMTP server in the nextflow config file
+> -[nf-core/demo] Pipeline completed successfully-
+-- pipeline_report.txt
+1c1,48
+< sed: results3/runs/26.10.7/demo-before-email/results/pipeline_info/pipeline_report.txt: No such file or directory
+---
+> ----------------------------------------------------
+>                                         ,--./,-.
+>         ___     __   __   __   ___     /,-._.--~\
+>   |\ | |__  __ /  ` /  \ |__) |__         }  {
+>   | \| |       \__, \__/ |  \ |___     \`-._,-`-,
+>                                         `._,._,'
+>   nf-core/demo v1.2.0
+> ----------------------------------------------------
+> Run Name RUN
+> 
+> ## nf-core/demo execution completed successfully! ##
+> 
+> 
+> The workflow was completed at DATE (duration X
+> 
+> The command used to launch the workflow was as follows:
+> 
+>   nextflow run . -profile test,conda --outdir results --email test@example.com --plaintext_email
+> 
+> 
+> 
+> Pipeline Configuration:
+> -----------------------
+>  - runName RUN
+>  - launchDir: RUNDIR
+>  - workDir: RUNDIR/work
+>  - projectDir: RUNDIR
+-- pipeline_report.html
+1c1,61
+< sed: results3/runs/26.10.7/demo-before-email/results/pipeline_info/pipeline_report.html: No such file or directory
+---
+> <html>
+> <head>
+>   <meta charset="utf-8">
+>   <meta http-equiv="X-UA-Compatible" content="IE=edge">
+>   <meta name="viewport" content="width=device-width, initial-scale=1">
+> 
+>   <meta name="description" content="nf-core/demo: An nf-core demo pipeline">
+>   <title>nf-core/demo Pipeline Report</title>
+> </head>
+> <body>
+> <div style="font-family: Helvetica, Arial, sans-serif; padding: 30px; max-width: 800px; margin: 0 auto;">
+> 
+> <img src="cid:nfcorepipelinelogo">
+> 
+> <h1>nf-core/demo v1.2.0</h1>
+> <h2>Run Name RUN</h2>
+> 
+> 
+>     <div style="color: #3c763d; background-color: #dff0d8; border-color: #d6e9c6; padding: 15px; margin-bottom: 20px; border: 1px solid transparent; border-radius: 4px;">
+>         nf-core/demo execution completed successfully!
+>     </div>
+>     
+> 
+> <p>The workflow was completed at <strong>DATE</strong> (duration X<strong>18.8s</strong>)</p>
+> <p>The command used to launch the workflow was as follows:</p>
+> <pre style="white-space: pre-wrap; overflow: visible; background-color: #ededed; padding: 15px; border-radius: 4px; margin-bottom:30px;">nextflow run . -profile test,conda --outdir results --email test@example.com --plaintext_email</pre>
+> 
+################ demo positional: exit before=0 after=0
+47a48
+> WARN: genomeExistsError() is beta: its arguments and output may change in a minor release

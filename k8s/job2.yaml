@@ -1,0 +1,44 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: nfu-edmund-fix
+  namespace: default
+  labels: {app: nfu-edmund-fix, owner: rhassaine}
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 7200
+  ttlSecondsAfterFinished: 3600
+  template:
+    metadata:
+      labels: {app: nfu-edmund-fix}
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      tolerations:
+        # - {key: <your-node-pool-taint>, operator: Equal, value: "true", effect: NoSchedule}
+      volumes:
+        - {name: cfg, configMap: {name: nfu-edmund-fix}}
+        - {name: work, emptyDir: {}}
+      initContainers:
+        - name: unpack
+          image: busybox:1.36
+          command: [sh, -c, "tar xzf /cfg/payload.tgz -C /work && mkdir -p /work/dist && chmod 777 /work/dist"]
+          volumeMounts: [{name: cfg, mountPath: /cfg}, {name: work, mountPath: /work}]
+        - name: download
+          image: curlimages/curl:8.11.1
+          command: [sh, -c, "curl -fsSL -o /work/dist/nextflow-25.10.4-dist https://github.com/nextflow-io/nextflow/releases/download/v25.10.4/nextflow-25.10.4-dist && curl -fsSL -o /work/dist/nextflow-26.04.9-dist https://github.com/nextflow-io/nextflow/releases/download/v26.04.9/nextflow-26.04.9-dist && curl -fsSL -o /work/dist/nextflow-26.10.7-dist https://github.com/nextflow-io/nextflow/releases/download/v26.10.7/nextflow-26.10.7-dist && chmod +x /work/dist/*"]
+          volumeMounts: [{name: work, mountPath: /work}]
+      containers:
+        - name: run
+          image: eclipse-temurin:21-jre
+          command: [bash, /work/run.sh]
+          resources:
+            requests: {cpu: "4", memory: 8Gi}
+            limits: {memory: 16Gi}
+          volumeMounts: [{name: work, mountPath: /work}]
+        - name: fetch
+          image: busybox:1.36
+          command: [sh, -c, "while [ ! -f /work/DONE ]; do sleep 5; done; sleep 7000"]
+          resources:
+            requests: {cpu: 10m, memory: 16Mi}
+          volumeMounts: [{name: work, mountPath: /work}]

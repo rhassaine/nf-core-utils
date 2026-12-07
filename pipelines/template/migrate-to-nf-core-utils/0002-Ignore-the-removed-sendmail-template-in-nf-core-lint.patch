@@ -1,0 +1,29 @@
+From 78c7c04a0d21a24deb064fcbde3e0e2cd8eae337 Mon Sep 17 00:00:00 2001
+From: harness <harness@localhost>
+Date: Mon, 7 Dec 2026 16:48:18 +0100
+Subject: [PATCH 2/2] Ignore the removed sendmail template in nf-core lint
+
+---
+ .nf-core.yml | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/.nf-core.yml b/.nf-core.yml
+index 7fb6d3a..1b1460f 100644
+--- a/.nf-core.yml
++++ b/.nf-core.yml
+@@ -2,7 +2,11 @@ repository_type: pipeline
+ 
+ nf_core_version: 4.2.2
+ 
+-lint: {}
++lint:
++  files_exist:
++    - assets/sendmail_template.txt
++  files_unchanged:
++    - assets/sendmail_template.txt
+ 
+ template:
+   org: nf-core
+-- 
+2.55.0
+

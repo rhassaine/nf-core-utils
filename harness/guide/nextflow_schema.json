@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/nf-core/testpipeline/master/nextflow_schema.json",
+  "title": "nf-core/testpipeline parameters",
+  "type": "object",
+  "$defs": {
+    "input_output_options": {
+      "title": "Input/output options",
+      "type": "object",
+      "properties": {
+        "outdir": {"type": "string"},
+        "email": {"type": "string"},
+        "email_on_fail": {"type": "string"},
+        "plaintext_email": {"type": "boolean"},
+        "monochrome_logs": {"type": "boolean"},
+        "genome": {"type": "string"}
+      }
+    }
+  },
+  "allOf": [{"$ref": "#/$defs/input_output_options"}]
+}

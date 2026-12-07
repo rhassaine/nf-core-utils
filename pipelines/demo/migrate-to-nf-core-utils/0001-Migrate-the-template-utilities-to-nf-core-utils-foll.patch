@@ -1,0 +1,1547 @@
+From 75aedd74c941160e218d314544f5fc75b5c30bd1 Mon Sep 17 00:00:00 2001
+From: harness <harness@localhost>
+Date: Mon, 7 Dec 2026 16:48:56 +0100
+Subject: [PATCH] Migrate the template utilities to nf-core-utils, following
+ nf-core/nf-core-utils#145
+
+---
+ .nf-core.yml                                  |   2 +
+ assets/sendmail_template.txt                  |  53 ---
+ main.nf                                       |   2 +-
+ modules.json                                  |  10 -
+ nextflow.config                               |   1 +
+ .../local/utils_nfcore_demo_pipeline/main.nf  |  81 +---
+ .../nf-core/utils_nextflow_pipeline/main.nf   | 126 -------
+ .../nf-core/utils_nextflow_pipeline/meta.yml  |  38 --
+ .../tests/main.function.nf.test               |  54 ---
+ .../tests/main.function.nf.test.snap          |  20 -
+ .../tests/main.workflow.nf.test               | 113 ------
+ .../tests/nextflow.config                     |   9 -
+ .../nf-core/utils_nfcore_pipeline/main.nf     | 355 ------------------
+ .../nf-core/utils_nfcore_pipeline/meta.yml    |  24 --
+ .../tests/main.function.nf.test               | 126 -------
+ .../tests/main.function.nf.test.snap          | 136 -------
+ .../utils_nfcore_pipeline/tests/main.nf.test  |  29 --
+ .../tests/main.nf.test.snap                   |  19 -
+ .../tests/main.workflow.nf.test               |  29 --
+ .../tests/main.workflow.nf.test.snap          |  19 -
+ .../tests/nextflow.config                     |   9 -
+ workflows/demo.nf                             |  28 +-
+ 22 files changed, 21 insertions(+), 1262 deletions(-)
+ delete mode 100644 assets/sendmail_template.txt
+ delete mode 100644 subworkflows/nf-core/utils_nextflow_pipeline/main.nf
+ delete mode 100644 subworkflows/nf-core/utils_nextflow_pipeline/meta.yml
+ delete mode 100644 subworkflows/nf-core/utils_nextflow_pipeline/tests/main.function.nf.test
+ delete mode 100644 subworkflows/nf-core/utils_nextflow_pipeline/tests/main.function.nf.test.snap
+ delete mode 100644 subworkflows/nf-core/utils_nextflow_pipeline/tests/main.workflow.nf.test
+ delete mode 100644 subworkflows/nf-core/utils_nextflow_pipeline/tests/nextflow.config
+ delete mode 100644 subworkflows/nf-core/utils_nfcore_pipeline/main.nf
+ delete mode 100644 subworkflows/nf-core/utils_nfcore_pipeline/meta.yml
+ delete mode 100644 subworkflows/nf-core/utils_nfcore_pipeline/tests/main.function.nf.test
+ delete mode 100644 subworkflows/nf-core/utils_nfcore_pipeline/tests/main.function.nf.test.snap
+ delete mode 100644 subworkflows/nf-core/utils_nfcore_pipeline/tests/main.nf.test
+ delete mode 100644 subworkflows/nf-core/utils_nfcore_pipeline/tests/main.nf.test.snap
+ delete mode 100644 subworkflows/nf-core/utils_nfcore_pipeline/tests/main.workflow.nf.test
+ delete mode 100644 subworkflows/nf-core/utils_nfcore_pipeline/tests/main.workflow.nf.test.snap
+ delete mode 100644 subworkflows/nf-core/utils_nfcore_pipeline/tests/nextflow.config
+
+diff --git a/.nf-core.yml b/.nf-core.yml
+index cd0a52c..fbcc5f5 100644
+--- a/.nf-core.yml
++++ b/.nf-core.yml
+@@ -11,7 +11,9 @@ template:
+   version: 1.2.0
+ lint:
+   files_exist:
++    - assets/sendmail_template.txt
+     - .github/workflows/linting_comment.yml
+   files_unchanged:
++    - assets/sendmail_template.txt
+     - .github/workflows/branch.yml
+     - .github/workflows/linting.yml
+diff --git a/assets/sendmail_template.txt b/assets/sendmail_template.txt
+deleted file mode 100644
+index ed3423d..0000000
+--- a/assets/sendmail_template.txt
++++ /dev/null
+@@ -1,53 +0,0 @@
+-To: $email
+-Subject: $subject
+-Mime-Version: 1.0
+-Content-Type: multipart/related;boundary="nfcoremimeboundary"
+-
+---nfcoremimeboundary
+-Content-Type: text/html; charset=utf-8
+-
+-$email_html
+-
+---nfcoremimeboundary
+-Content-Type: image/png;name="nf-core-demo_logo.png"
+-Content-Transfer-Encoding: base64
+-Content-ID: <nfcorepipelinelogo>
+-Content-Disposition: inline; filename="nf-core-demo_logo_light.png"
+-
+-<% out << new File("$projectDir/assets/nf-core-demo_logo_light.png").
+-    bytes.
+-    encodeBase64().
+-    toString().
+-    tokenize( '\n' )*.
+-    toList()*.
+-    collate( 76 )*.
+-    collect { it.join() }.
+-    flatten().
+-    join( '\n' ) %>
+-
+-<%
+-if (mqcFile){
+-def mqcFileObj = new File("$mqcFile")
+-if (mqcFileObj.length() < mqcMaxSize){
+-out << """
+---nfcoremimeboundary
+-Content-Type: text/html; name=\"multiqc_report\"
+-Content-Transfer-Encoding: base64
+-Content-ID: <mqcreport>
+-Content-Disposition: attachment; filename=\"${mqcFileObj.getName()}\"
+-
+-${mqcFileObj.
+-    bytes.
+-    encodeBase64().
+-    toString().
+-    tokenize( '\n' )*.
+-    toList()*.
+-    collate( 76 )*.
+-    collect { it.join() }.
+-    flatten().
+-    join( '\n' )}
+-"""
+-}}
+-%>
+-
+---nfcoremimeboundary--
+diff --git a/main.nf b/main.nf
+index eaa49e4..c271439 100644
+--- a/main.nf
++++ b/main.nf
+@@ -18,7 +18,7 @@
+ include { DEMO                    } from './workflows/demo'
+ include { PIPELINE_INITIALISATION } from './subworkflows/local/utils_nfcore_demo_pipeline'
+ include { PIPELINE_COMPLETION     } from './subworkflows/local/utils_nfcore_demo_pipeline'
+-include { getGenomeAttribute      } from './subworkflows/local/utils_nfcore_demo_pipeline'
++include { getGenomeAttribute      } from 'plugin/nf-core-utils'
+ 
+ /*
+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+diff --git a/modules.json b/modules.json
+index 5384502..72f2f0e 100644
+--- a/modules.json
++++ b/modules.json
+@@ -24,16 +24,6 @@
+             },
+             "subworkflows": {
+                 "nf-core": {
+-                    "utils_nextflow_pipeline": {
+-                        "branch": "master",
+-                        "git_sha": "05954dab2ff481bcb999f24455da29a5828af08d",
+-                        "installed_by": ["subworkflows"]
+-                    },
+-                    "utils_nfcore_pipeline": {
+-                        "branch": "master",
+-                        "git_sha": "a3fb7351b1fdb2b1de282b765816bbea190e86a8",
+-                        "installed_by": ["subworkflows"]
+-                    },
+                     "utils_nfschema_plugin": {
+                         "branch": "master",
+                         "git_sha": "fdc08b8b1ae74f56686ce21f7ea11ad11990ce57",
+diff --git a/nextflow.config b/nextflow.config
+index a910bc7..eb7e0f2 100644
+--- a/nextflow.config
++++ b/nextflow.config
+@@ -257,6 +257,7 @@ manifest {
+ 
+ // Nextflow plugins
+ plugins {
++    id 'nf-core-utils@0.7.0' // template utilities
+     id 'nf-schema@2.7.2' // Validation of pipeline parameters and creation of an input channel from a sample sheet
+ }
+ 
+diff --git a/subworkflows/local/utils_nfcore_demo_pipeline/main.nf b/subworkflows/local/utils_nfcore_demo_pipeline/main.nf
+index a192dcb..67425e8 100644
+--- a/subworkflows/local/utils_nfcore_demo_pipeline/main.nf
++++ b/subworkflows/local/utils_nfcore_demo_pipeline/main.nf
+@@ -12,10 +12,7 @@ include { UTILS_NFSCHEMA_PLUGIN   } from '../../nf-core/utils_nfschema_plugin'
+ include { paramsSummaryMap        } from 'plugin/nf-schema'
+ include { samplesheetToList       } from 'plugin/nf-schema'
+ include { paramsHelp              } from 'plugin/nf-schema'
+-include { completionEmail         } from '../../nf-core/utils_nfcore_pipeline'
+-include { completionSummary       } from '../../nf-core/utils_nfcore_pipeline'
+-include { UTILS_NFCORE_PIPELINE   } from '../../nf-core/utils_nfcore_pipeline'
+-include { UTILS_NEXTFLOW_PIPELINE } from '../../nf-core/utils_nextflow_pipeline'
++include { checkConfigProvided; checkProfileProvided; getWorkflowVersion; dumpParametersToJSON; checkCondaChannels; completionEmail; completionSummary; genomeExistsError } from 'plugin/nf-core-utils'
+ 
+ /*
+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+@@ -42,12 +39,14 @@ workflow PIPELINE_INITIALISATION {
+     //
+     // Print version and exit if required and dump pipeline parameters to JSON file
+     //
+-    UTILS_NEXTFLOW_PIPELINE(
+-        version,
+-        true,
+-        outdir,
+-        workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1,
+-    )
++    if (version) {
++        log.info("${workflow.manifest.name} ${getWorkflowVersion()}")
++        System.exit(0)
++    }
++    dumpParametersToJSON(outdir, params)
++    if (workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1) {
++        checkCondaChannels()
++    }
+ 
+     //
+     // Validate parameters and generate parameter summary to stdout
+@@ -93,9 +92,8 @@ workflow PIPELINE_INITIALISATION {
+     //
+     // Check config provided to the pipeline
+     //
+-    UTILS_NFCORE_PIPELINE(
+-        nextflow_cli_args
+-    )
++    checkConfigProvided()
++    checkProfileProvided(nextflow_cli_args, params.monochrome_logs)
+ 
+     //
+     // Custom validation for pipeline parameters
+@@ -181,7 +179,7 @@ workflow PIPELINE_COMPLETION {
+ // Check and validate pipeline parameters
+ //
+ def validateInputParameters() {
+-    genomeExistsError()
++    genomeExistsError(params.genome)
+ }
+ 
+ //
+@@ -198,27 +196,7 @@ def validateInputSamplesheet(input) {
+ 
+     return [metas[0], fastqs]
+ }
+-//
+-// Get attribute from genome config file e.g. fasta
+-//
+-def getGenomeAttribute(attribute) {
+-    if (params.genomes && params.genome && params.genomes.containsKey(params.genome)) {
+-        if (params.genomes[params.genome].containsKey(attribute)) {
+-            return params.genomes[params.genome][attribute]
+-        }
+-    }
+-    return null
+-}
+ 
+-//
+-// Exit pipeline if incorrect --genome key provided
+-//
+-def genomeExistsError() {
+-    if (params.genomes && params.genome && !params.genomes.containsKey(params.genome)) {
+-        def error_string = "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n" + "  Genome '${params.genome}' not found in any config files provided to the pipeline.\n" + "  Currently, the available genome keys are:\n" + "  ${params.genomes.keySet().join(", ")}\n" + "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+-        error(error_string)
+-    }
+-}
+ //
+ // Generate methods description for MultiQC
+ //
+@@ -250,38 +228,3 @@ def toolBibliographyText() {
+     return reference_text
+ }
+ 
+-def methodsDescriptionText(mqc_methods_yaml) {
+-    // Convert  to a named map so can be used as with familiar NXF ${workflow} variable syntax in the MultiQC YML file
+-    def meta = [:]
+-    meta.workflow = workflow.toMap()
+-    meta["manifest_map"] = workflow.manifest.toMap()
+-
+-    // Pipeline DOI
+-    if (meta.manifest_map.doi) {
+-        // Using a loop to handle multiple DOIs
+-        // Removing `https://doi.org/` to handle pipelines using DOIs vs DOI resolvers
+-        // Removing ` ` since the manifest.doi is a string and not a proper list
+-        def temp_doi_ref = ""
+-        def manifest_doi = meta.manifest_map.doi.tokenize(",")
+-        manifest_doi.each { doi_ref ->
+-            temp_doi_ref += "(doi: <a href=\'https://doi.org/${doi_ref.replace("https://doi.org/", "").replace(" ", "")}\'>${doi_ref.replace("https://doi.org/", "").replace(" ", "")}</a>), "
+-        }
+-        meta["doi_text"] = temp_doi_ref.substring(0, temp_doi_ref.length() - 2)
+-    }
+-    else {
+-        meta["doi_text"] = ""
+-    }
+-    meta["nodoi_text"] = meta.manifest_map.doi ? "" : "<li>If available, make sure to update the text to include the Zenodo DOI of version of the pipeline used. </li>"
+-
+-    // Tool references
+-    meta["tool_citations"] = toolCitationText().replaceAll(", \\.", ".").replaceAll("\\. \\.", ".").replaceAll(", \\.", ".")
+-    meta["tool_bibliography"] = toolBibliographyText()
+-
+-
+-    def methods_text = mqc_methods_yaml.text
+-
+-    def engine = new groovy.text.SimpleTemplateEngine()
+-    def description_html = engine.createTemplate(methods_text).make(meta)
+-
+-    return description_html.toString()
+-}
+diff --git a/subworkflows/nf-core/utils_nextflow_pipeline/main.nf b/subworkflows/nf-core/utils_nextflow_pipeline/main.nf
+deleted file mode 100644
+index d6e593e..0000000
+--- a/subworkflows/nf-core/utils_nextflow_pipeline/main.nf
++++ /dev/null
+@@ -1,126 +0,0 @@
+-//
+-// Subworkflow with functionality that may be useful for any Nextflow pipeline
+-//
+-
+-/*
+-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+-    SUBWORKFLOW DEFINITION
+-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+-*/
+-
+-workflow UTILS_NEXTFLOW_PIPELINE {
+-    take:
+-    print_version        // boolean: print version
+-    dump_parameters      // boolean: dump parameters
+-    outdir               //    path: base directory used to publish pipeline results
+-    check_conda_channels // boolean: check conda channels
+-
+-    main:
+-
+-    //
+-    // Print workflow version and exit on --version
+-    //
+-    if (print_version) {
+-        log.info("${workflow.manifest.name} ${getWorkflowVersion()}")
+-        System.exit(0)
+-    }
+-
+-    //
+-    // Dump pipeline parameters to a JSON file
+-    //
+-    if (dump_parameters && outdir) {
+-        dumpParametersToJSON(outdir)
+-    }
+-
+-    //
+-    // When running with Conda, warn if channels have not been set-up appropriately
+-    //
+-    if (check_conda_channels) {
+-        checkCondaChannels()
+-    }
+-
+-    emit:
+-    dummy_emit = true
+-}
+-
+-/*
+-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+-    FUNCTIONS
+-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+-*/
+-
+-//
+-// Generate version string
+-//
+-def getWorkflowVersion() {
+-    def version_string = "" as String
+-    if (workflow.manifest.version) {
+-        def prefix_v = workflow.manifest.version[0] != 'v' ? 'v' : ''
+-        version_string += "${prefix_v}${workflow.manifest.version}"
+-    }
+-
+-    if (workflow.commitId) {
+-        def git_shortsha = workflow.commitId.substring(0, 7)
+-        version_string += "-g${git_shortsha}"
+-    }
+-
+-    return version_string
+-}
+-
+-//
+-// Dump pipeline parameters to a JSON file
+-//
+-def dumpParametersToJSON(outdir) {
+-    def timestamp = new java.util.Date().format('yyyy-MM-dd_HH-mm-ss')
+-    def filename  = "params_${timestamp}.json"
+-    def temp_pf   = new File(workflow.launchDir.toString(), ".${filename}")
+-    def jsonStr   = groovy.json.JsonOutput.toJson(params)
+-    temp_pf.text  = groovy.json.JsonOutput.prettyPrint(jsonStr)
+-
+-    nextflow.extension.FilesEx.copyTo(temp_pf.toPath(), "${outdir}/pipeline_info/params_${timestamp}.json")
+-    temp_pf.delete()
+-}
+-
+-//
+-// When running with -profile conda, warn if channels have not been set-up appropriately
+-//
+-def checkCondaChannels() {
+-    def parser = new org.yaml.snakeyaml.Yaml()
+-    def channels = []
+-    try {
+-        def config = parser.load("conda config --show channels".execute().text)
+-        channels = config.channels
+-    }
+-    catch (NullPointerException e) {
+-        log.debug(e)
+-        log.warn("Could not verify conda channel configuration.")
+-        return null
+-    }
+-    catch (IOException e) {
+-        log.debug(e)
+-        log.warn("Could not verify conda channel configuration.")
+-        return null
+-    }
+-
+-    // Check that all channels are present
+-    // This channel list is ordered by required channel priority.
+-    def required_channels_in_order = ['conda-forge', 'bioconda']
+-    def channels_missing = ((required_channels_in_order as Set) - (channels as Set)) as Boolean
+-
+-    // Check that they are in the right order
+-    def channel_priority_violation = required_channels_in_order != channels.findAll { ch -> ch in required_channels_in_order }
+-
+-    if (channels_missing | channel_priority_violation) {
+-        log.warn """\
+-        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+-            There is a problem with your Conda configuration!
+-            You will need to set-up the conda-forge and bioconda channels correctly.
+-            Please refer to https://bioconda.github.io/
+-            The observed channel order is
+-            ${channels}
+-            but the following channel order is required:
+-            ${required_channels_in_order}
+-        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+-        """.stripIndent(true)
+-    }
+-}
+diff --git a/subworkflows/nf-core/utils_nextflow_pipeline/meta.yml b/subworkflows/nf-core/utils_nextflow_pipeline/meta.yml
+deleted file mode 100644
+index e5c3a0a..0000000
+--- a/subworkflows/nf-core/utils_nextflow_pipeline/meta.yml
++++ /dev/null
+@@ -1,38 +0,0 @@
+-# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/subworkflows/yaml-schema.json
+-name: "UTILS_NEXTFLOW_PIPELINE"
+-description: Subworkflow with functionality that may be useful for any Nextflow pipeline
+-keywords:
+-  - utility
+-  - pipeline
+-  - initialise
+-  - version
+-components: []
+-input:
+-  - print_version:
+-      type: boolean
+-      description: |
+-        Print the version of the pipeline and exit
+-  - dump_parameters:
+-      type: boolean
+-      description: |
+-        Dump the parameters of the pipeline to a JSON file
+-  - output_directory:
+-      type: directory
+-      description: Path to output dir to write JSON file to.
+-      pattern: "results/"
+-  - check_conda_channel:
+-      type: boolean
+-      description: |
+-        Check if the conda channel priority is correct.
+-output:
+-  - dummy_emit:
+-      type: boolean
+-      description: |
+-        Dummy emit to make nf-core subworkflows lint happy
+-authors:
+-  - "@adamrtalbot"
+-  - "@drpatelh"
+-maintainers:
+-  - "@adamrtalbot"
+-  - "@drpatelh"
+-  - "@maxulysse"
+diff --git a/subworkflows/nf-core/utils_nextflow_pipeline/tests/main.function.nf.test b/subworkflows/nf-core/utils_nextflow_pipeline/tests/main.function.nf.test
+deleted file mode 100644
+index 68718e4..0000000
+--- a/subworkflows/nf-core/utils_nextflow_pipeline/tests/main.function.nf.test
++++ /dev/null
+@@ -1,54 +0,0 @@
+-
+-nextflow_function {
+-
+-    name "Test Functions"
+-    script "subworkflows/nf-core/utils_nextflow_pipeline/main.nf"
+-    config "subworkflows/nf-core/utils_nextflow_pipeline/tests/nextflow.config"
+-    tag 'subworkflows'
+-    tag 'utils_nextflow_pipeline'
+-    tag 'subworkflows/utils_nextflow_pipeline'
+-
+-    test("Test Function getWorkflowVersion") {
+-
+-        function "getWorkflowVersion"
+-
+-        then {
+-            assertAll(
+-                { assert function.success },
+-                { assert snapshot(function.result).match() }
+-            )
+-        }
+-    }
+-
+-    test("Test Function dumpParametersToJSON") {
+-
+-        function "dumpParametersToJSON"
+-
+-        when {
+-            function {
+-                """
+-                // define inputs of the function here. Example:
+-                input[0] = "$outputDir"
+-                """.stripIndent()
+-            }
+-        }
+-
+-        then {
+-            assertAll(
+-                { assert function.success }
+-            )
+-        }
+-    }
+-
+-    test("Test Function checkCondaChannels") {
+-
+-        function "checkCondaChannels"
+-
+-        then {
+-            assertAll(
+-                { assert function.success },
+-                { assert snapshot(function.result).match() }
+-            )
+-        }
+-    }
+-}
+diff --git a/subworkflows/nf-core/utils_nextflow_pipeline/tests/main.function.nf.test.snap b/subworkflows/nf-core/utils_nextflow_pipeline/tests/main.function.nf.test.snap
+deleted file mode 100644
+index e3f0baf..0000000
+--- a/subworkflows/nf-core/utils_nextflow_pipeline/tests/main.function.nf.test.snap
++++ /dev/null
+@@ -1,20 +0,0 @@
+-{
+-    "Test Function getWorkflowVersion": {
+-        "content": [
+-            "v9.9.9"
+-        ],
+-        "meta": {
+-            "nf-test": "0.8.4",
+-            "nextflow": "23.10.1"
+-        },
+-        "timestamp": "2024-02-28T12:02:05.308243"
+-    },
+-    "Test Function checkCondaChannels": {
+-        "content": null,
+-        "meta": {
+-            "nf-test": "0.8.4",
+-            "nextflow": "23.10.1"
+-        },
+-        "timestamp": "2024-02-28T12:02:12.425833"
+-    }
+-}
+\ No newline at end of file
+diff --git a/subworkflows/nf-core/utils_nextflow_pipeline/tests/main.workflow.nf.test b/subworkflows/nf-core/utils_nextflow_pipeline/tests/main.workflow.nf.test
+deleted file mode 100644
+index 02dbf09..0000000
+--- a/subworkflows/nf-core/utils_nextflow_pipeline/tests/main.workflow.nf.test
++++ /dev/null
+@@ -1,113 +0,0 @@
+-nextflow_workflow {
+-
+-    name "Test Workflow UTILS_NEXTFLOW_PIPELINE"
+-    script "../main.nf"
+-    config "subworkflows/nf-core/utils_nextflow_pipeline/tests/nextflow.config"
+-    workflow "UTILS_NEXTFLOW_PIPELINE"
+-    tag 'subworkflows'
+-    tag 'utils_nextflow_pipeline'
+-    tag 'subworkflows/utils_nextflow_pipeline'
+-
+-    test("Should run no inputs") {
+-
+-        when {
+-            workflow {
+-                """
+-                print_version        = false
+-                dump_parameters      = false
+-                outdir               = null
+-                check_conda_channels = false
+-
+-                input[0] = print_version
+-                input[1] = dump_parameters
+-                input[2] = outdir
+-                input[3] = check_conda_channels
+-                """
+-            }
+-        }
+-
+-        then {
+-            assertAll(
+-                { assert workflow.success }
+-            )
+-        }
+-    }
+-
+-    test("Should print version") {
+-
+-        when {
+-            workflow {
+-                """
+-                print_version        = true
+-                dump_parameters      = false
+-                outdir               = null
+-                check_conda_channels = false
+-
+-                input[0] = print_version
+-                input[1] = dump_parameters
+-                input[2] = outdir
+-                input[3] = check_conda_channels
+-                """
+-            }
+-        }
+-
+-        then {
+-            expect {
+-                with(workflow) {
+-                    assert success
+-                    assert "nextflow_workflow v9.9.9" in stdout
+-                }
+-            }
+-        }
+-    }
+-
+-    test("Should dump params") {
+-
+-        when {
+-            workflow {
+-                """
+-                print_version        = false
+-                dump_parameters      = true
+-                outdir               = 'results'
+-                check_conda_channels = false
+-
+-                input[0] = false
+-                input[1] = true
+-                input[2] = outdir
+-                input[3] = false
+-                """
+-            }
+-        }
+-
+-        then {
+-            assertAll(
+-                { assert workflow.success }
+-            )
+-        }
+-    }
+-
+-    test("Should not create params JSON if no output directory") {
+-
+-        when {
+-            workflow {
+-                """
+-                print_version        = false
+-                dump_parameters      = true
+-                outdir               = null
+-                check_conda_channels = false
+-
+-                input[0] = false
+-                input[1] = true
+-                input[2] = outdir
+-                input[3] = false
+-                """
+-            }
+-        }
+-
+-        then {
+-            assertAll(
+-                { assert workflow.success }
+-            )
+-        }
+-    }
+-}
+diff --git a/subworkflows/nf-core/utils_nextflow_pipeline/tests/nextflow.config b/subworkflows/nf-core/utils_nextflow_pipeline/tests/nextflow.config
+deleted file mode 100644
+index a09572e..0000000
+--- a/subworkflows/nf-core/utils_nextflow_pipeline/tests/nextflow.config
++++ /dev/null
+@@ -1,9 +0,0 @@
+-manifest {
+-    name            = 'nextflow_workflow'
+-    author          = """nf-core"""
+-    homePage        = 'https://127.0.0.1'
+-    description     = """Dummy pipeline"""
+-    nextflowVersion = '!>=23.04.0'
+-    version         = '9.9.9'
+-    doi             = 'https://doi.org/10.5281/zenodo.5070524'
+-}
+diff --git a/subworkflows/nf-core/utils_nfcore_pipeline/main.nf b/subworkflows/nf-core/utils_nfcore_pipeline/main.nf
+deleted file mode 100644
+index afca543..0000000
+--- a/subworkflows/nf-core/utils_nfcore_pipeline/main.nf
++++ /dev/null
+@@ -1,355 +0,0 @@
+-//
+-// Subworkflow with utility functions specific to the nf-core pipeline template
+-//
+-
+-/*
+-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+-    SUBWORKFLOW DEFINITION
+-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+-*/
+-
+-workflow UTILS_NFCORE_PIPELINE {
+-    take:
+-    nextflow_cli_args
+-
+-    main:
+-    valid_config = checkConfigProvided()
+-    checkProfileProvided(nextflow_cli_args)
+-
+-    emit:
+-    valid_config = valid_config
+-}
+-
+-/*
+-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+-    FUNCTIONS
+-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+-*/
+-
+-//
+-//  Warn if a -profile or Nextflow config has not been provided to run the pipeline
+-//
+-def checkConfigProvided() {
+-    def valid_config = true as Boolean
+-    if (workflow.profile == 'standard' && workflow.configFiles.size() <= 1) {
+-        log.warn(
+-            "[${workflow.manifest.name}] You are attempting to run the pipeline without any custom configuration!\n\n" + "This will be dependent on your local compute environment but can be achieved via one or more of the following:\n" + "   (1) Using an existing pipeline profile e.g. `-profile docker` or `-profile singularity`\n" + "   (2) Using an existing nf-core/configs for your Institution e.g. `-profile crick` or `-profile uppmax`\n" + "   (3) Using your own local custom config e.g. `-c /path/to/your/custom.config`\n\n" + "Please refer to the quick start section and usage docs for the pipeline.\n "
+-        )
+-        valid_config = false
+-    }
+-    return valid_config
+-}
+-
+-//
+-// Exit pipeline if --profile contains spaces
+-//
+-def checkProfileProvided(nextflow_cli_args) {
+-    if (workflow.profile.endsWith(',')) {
+-        error(
+-            "The `-profile` option cannot end with a trailing comma, please remove it and re-run the pipeline!\n" + "HINT: A common mistake is to provide multiple values separated by spaces e.g. `-profile test, docker`.\n"
+-        )
+-    }
+-    if (nextflow_cli_args[0]) {
+-        log.warn(
+-            "nf-core pipelines do not accept positional arguments. The positional argument `${nextflow_cli_args[0]}` has been detected.\n" + "HINT: A common mistake is to provide multiple values separated by spaces e.g. `-profile test, docker`.\n"
+-        )
+-    }
+-}
+-
+-//
+-// Generate workflow version string
+-//
+-def getWorkflowVersion() {
+-    def version_string = "" as String
+-    if (workflow.manifest.version) {
+-        def prefix_v = workflow.manifest.version[0] != 'v' ? 'v' : ''
+-        version_string += "${prefix_v}${workflow.manifest.version}"
+-    }
+-
+-    if (workflow.commitId) {
+-        def git_shortsha = workflow.commitId.substring(0, 7)
+-        version_string += "-g${git_shortsha}"
+-    }
+-
+-    return version_string
+-}
+-
+-//
+-// Get software versions for pipeline
+-//
+-def processVersionsFromYAML(yaml_file) {
+-    def yaml = new org.yaml.snakeyaml.Yaml()
+-    def versions = yaml.load(yaml_file).collectEntries { k, v -> [k.tokenize(':')[-1], v] }
+-    return yaml.dumpAsMap(versions).trim()
+-}
+-
+-//
+-// Get workflow version for pipeline
+-//
+-def workflowVersionToYAML() {
+-    return """
+-    Workflow:
+-        ${workflow.manifest.name}: ${getWorkflowVersion()}
+-        Nextflow: ${workflow.nextflow.version}
+-    """.stripIndent().trim()
+-}
+-
+-//
+-// Get channel of software versions used in pipeline in YAML format
+-//
+-def softwareVersionsToYAML(ch_versions) {
+-    return ch_versions.unique().map { version -> processVersionsFromYAML(version) }.unique().mix(channel.of(workflowVersionToYAML()))
+-}
+-
+-//
+-// Get workflow summary for MultiQC
+-//
+-def paramsSummaryMultiqc(summary_params) {
+-    def summary_section = ''
+-    summary_params
+-        .keySet()
+-        .each { group ->
+-            def group_params = summary_params.get(group)
+-            // This gets the parameters of that particular group
+-            if (group_params) {
+-                summary_section += "    <p style=\"font-size:110%\"><b>${group}</b></p>\n"
+-                summary_section += "    <dl class=\"dl-horizontal\">\n"
+-                group_params
+-                    .keySet()
+-                    .sort()
+-                    .each { param ->
+-                        summary_section += "        <dt>${param}</dt><dd><samp>${group_params.get(param) ?: '<span style=\"color:#999999;\">N/A</a>'}</samp></dd>\n"
+-                    }
+-                summary_section += "    </dl>\n"
+-            }
+-        }
+-
+-    def yaml_file_text = "id: '${workflow.manifest.name.replace('/', '-')}-summary'\n" as String
+-    yaml_file_text     += "description: ' - this information is collected when the pipeline is started.'\n"
+-    yaml_file_text     += "section_name: '${workflow.manifest.name} Workflow Summary'\n"
+-    yaml_file_text     += "section_href: 'https://github.com/${workflow.manifest.name}'\n"
+-    yaml_file_text     += "plot_type: 'html'\n"
+-    yaml_file_text     += "data: |\n"
+-    yaml_file_text     += "${summary_section}"
+-
+-    return yaml_file_text
+-}
+-
+-//
+-// ANSII colours used for terminal logging
+-//
+-def logColours(monochrome_logs=true) {
+-    def colorcodes = [:] as Map
+-
+-    // Reset / Meta
+-    colorcodes['reset']      = monochrome_logs ? '' : "\033[0m"
+-    colorcodes['bold']       = monochrome_logs ? '' : "\033[1m"
+-    colorcodes['dim']        = monochrome_logs ? '' : "\033[2m"
+-    colorcodes['underlined'] = monochrome_logs ? '' : "\033[4m"
+-    colorcodes['blink']      = monochrome_logs ? '' : "\033[5m"
+-    colorcodes['reverse']    = monochrome_logs ? '' : "\033[7m"
+-    colorcodes['hidden']     = monochrome_logs ? '' : "\033[8m"
+-
+-    // Regular Colors
+-    colorcodes['black']  = monochrome_logs ? '' : "\033[0;30m"
+-    colorcodes['red']    = monochrome_logs ? '' : "\033[0;31m"
+-    colorcodes['green']  = monochrome_logs ? '' : "\033[0;32m"
+-    colorcodes['yellow'] = monochrome_logs ? '' : "\033[0;33m"
+-    colorcodes['blue']   = monochrome_logs ? '' : "\033[0;34m"
+-    colorcodes['purple'] = monochrome_logs ? '' : "\033[0;35m"
+-    colorcodes['cyan']   = monochrome_logs ? '' : "\033[0;36m"
+-    colorcodes['white']  = monochrome_logs ? '' : "\033[0;37m"
+-
+-    // Bold
+-    colorcodes['bblack']  = monochrome_logs ? '' : "\033[1;30m"
+-    colorcodes['bred']    = monochrome_logs ? '' : "\033[1;31m"
+-    colorcodes['bgreen']  = monochrome_logs ? '' : "\033[1;32m"
+-    colorcodes['byellow'] = monochrome_logs ? '' : "\033[1;33m"
+-    colorcodes['bblue']   = monochrome_logs ? '' : "\033[1;34m"
+-    colorcodes['bpurple'] = monochrome_logs ? '' : "\033[1;35m"
+-    colorcodes['bcyan']   = monochrome_logs ? '' : "\033[1;36m"
+-    colorcodes['bwhite']  = monochrome_logs ? '' : "\033[1;37m"
+-
+-    // Underline
+-    colorcodes['ublack']  = monochrome_logs ? '' : "\033[4;30m"
+-    colorcodes['ured']    = monochrome_logs ? '' : "\033[4;31m"
+-    colorcodes['ugreen']  = monochrome_logs ? '' : "\033[4;32m"
+-    colorcodes['uyellow'] = monochrome_logs ? '' : "\033[4;33m"
+-    colorcodes['ublue']   = monochrome_logs ? '' : "\033[4;34m"
+-    colorcodes['upurple'] = monochrome_logs ? '' : "\033[4;35m"
+-    colorcodes['ucyan']   = monochrome_logs ? '' : "\033[4;36m"
+-    colorcodes['uwhite']  = monochrome_logs ? '' : "\033[4;37m"
+-
+-    // High Intensity
+-    colorcodes['iblack']  = monochrome_logs ? '' : "\033[0;90m"
+-    colorcodes['ired']    = monochrome_logs ? '' : "\033[0;91m"
+-    colorcodes['igreen']  = monochrome_logs ? '' : "\033[0;92m"
+-    colorcodes['iyellow'] = monochrome_logs ? '' : "\033[0;93m"
+-    colorcodes['iblue']   = monochrome_logs ? '' : "\033[0;94m"
+-    colorcodes['ipurple'] = monochrome_logs ? '' : "\033[0;95m"
+-    colorcodes['icyan']   = monochrome_logs ? '' : "\033[0;96m"
+-    colorcodes['iwhite']  = monochrome_logs ? '' : "\033[0;97m"
+-
+-    // Bold High Intensity
+-    colorcodes['biblack']  = monochrome_logs ? '' : "\033[1;90m"
+-    colorcodes['bired']    = monochrome_logs ? '' : "\033[1;91m"
+-    colorcodes['bigreen']  = monochrome_logs ? '' : "\033[1;92m"
+-    colorcodes['biyellow'] = monochrome_logs ? '' : "\033[1;93m"
+-    colorcodes['biblue']   = monochrome_logs ? '' : "\033[1;94m"
+-    colorcodes['bipurple'] = monochrome_logs ? '' : "\033[1;95m"
+-    colorcodes['bicyan']   = monochrome_logs ? '' : "\033[1;96m"
+-    colorcodes['biwhite']  = monochrome_logs ? '' : "\033[1;97m"
+-
+-    return colorcodes
+-}
+-
+-// Return a single report from an object that may be a Path or List
+-//
+-def getSingleReport(multiqc_reports) {
+-    if (multiqc_reports instanceof Path) {
+-        return multiqc_reports
+-    } else if (multiqc_reports instanceof List) {
+-        if (multiqc_reports.size() == 0) {
+-            log.warn("[${workflow.manifest.name}] No reports found from process 'MULTIQC'")
+-            return null
+-        } else if (multiqc_reports.size() == 1) {
+-            return multiqc_reports.first()
+-        } else {
+-            log.warn("[${workflow.manifest.name}] Found multiple reports from process 'MULTIQC', will use only one")
+-            return multiqc_reports.first()
+-        }
+-    } else {
+-        return null
+-    }
+-}
+-
+-//
+-// Construct and send completion email
+-//
+-def completionEmail(summary_params, email, email_on_fail, plaintext_email, outdir, monochrome_logs=true, multiqc_report=null) {
+-
+-    // Set up the e-mail variables
+-    def subject = "[${workflow.manifest.name}] Successful: ${workflow.runName}"
+-    if (!workflow.success) {
+-        subject = "[${workflow.manifest.name}] FAILED: ${workflow.runName}"
+-    }
+-
+-    def summary = [:]
+-    summary_params
+-        .keySet()
+-        .sort()
+-        .each { group ->
+-            summary << summary_params[group]
+-        }
+-
+-    def misc_fields = [:]
+-    misc_fields['Date Started']              = workflow.start
+-    misc_fields['Date Completed']            = workflow.complete
+-    misc_fields['Pipeline script file path'] = workflow.scriptFile
+-    misc_fields['Pipeline script hash ID']   = workflow.scriptId
+-    if (workflow.repository) {
+-        misc_fields['Pipeline repository Git URL']    = workflow.repository
+-    }
+-    if (workflow.commitId) {
+-        misc_fields['Pipeline repository Git Commit'] = workflow.commitId
+-    }
+-    if (workflow.revision) {
+-        misc_fields['Pipeline Git branch/tag']        = workflow.revision
+-    }
+-    misc_fields['Nextflow Version']          = workflow.nextflow.version
+-    misc_fields['Nextflow Build']            = workflow.nextflow.build
+-    misc_fields['Nextflow Compile Timestamp'] = workflow.nextflow.timestamp
+-
+-    def email_fields = [:]
+-    email_fields['version']      = getWorkflowVersion()
+-    email_fields['runName']      = workflow.runName
+-    email_fields['success']      = workflow.success
+-    email_fields['dateComplete'] = workflow.complete
+-    email_fields['duration']     = workflow.duration
+-    email_fields['exitStatus']   = workflow.exitStatus
+-    email_fields['errorMessage'] = (workflow.errorMessage ?: 'None')
+-    email_fields['errorReport']  = (workflow.errorReport ?: 'None')
+-    email_fields['commandLine']  = workflow.commandLine
+-    email_fields['projectDir']   = workflow.projectDir
+-    email_fields['summary']      = summary << misc_fields
+-
+-    // On success try attach the multiqc report
+-    def mqc_report = getSingleReport(multiqc_report)
+-
+-    // Check if we are only sending emails on failure
+-    def email_address = email
+-    if (!email && email_on_fail && !workflow.success) {
+-        email_address = email_on_fail
+-    }
+-
+-    // Render the TXT template
+-    def engine       = new groovy.text.GStringTemplateEngine()
+-    def tf           = new File("${workflow.projectDir}/assets/email_template.txt")
+-    def txt_template = engine.createTemplate(tf).make(email_fields)
+-    def email_txt    = txt_template.toString()
+-
+-    // Render the HTML template
+-    def hf            = new File("${workflow.projectDir}/assets/email_template.html")
+-    def html_template = engine.createTemplate(hf).make(email_fields)
+-    def email_html    = html_template.toString()
+-
+-    // Render the sendmail template
+-    def max_multiqc_email_size = (params.containsKey('max_multiqc_email_size') ? params.max_multiqc_email_size : 0) as MemoryUnit
+-    def smail_fields           = [email: email_address, subject: subject, email_txt: email_txt, email_html: email_html, projectDir: "${workflow.projectDir}", mqcFile: mqc_report, mqcMaxSize: max_multiqc_email_size.toBytes()]
+-    def sf                     = new File("${workflow.projectDir}/assets/sendmail_template.txt")
+-    def sendmail_template      = engine.createTemplate(sf).make(smail_fields)
+-    def sendmail_html          = sendmail_template.toString()
+-
+-    // Send the HTML e-mail
+-    def colors = logColours(monochrome_logs) as Map
+-    if (email_address) {
+-        try {
+-            if (plaintext_email) {
+-                new org.codehaus.groovy.GroovyException('Send plaintext e-mail, not HTML')
+-            }
+-            // Try to send HTML e-mail using sendmail
+-            def sendmail_tf = new File(workflow.launchDir.toString(), ".sendmail_tmp.html")
+-            sendmail_tf.withWriter { w -> w << sendmail_html }
+-            ['sendmail', '-t'].execute() << sendmail_html
+-            log.info("-${colors.purple}[${workflow.manifest.name}]${colors.green} Sent summary e-mail to ${email_address} (sendmail)-")
+-        }
+-        catch (Exception msg) {
+-            log.debug(msg.toString())
+-            log.debug("Trying with mail instead of sendmail")
+-            // Catch failures and try with plaintext
+-            def mail_cmd = ['mail', '-s', subject, '--content-type=text/html', email_address]
+-            mail_cmd.execute() << email_html
+-            log.info("-${colors.purple}[${workflow.manifest.name}]${colors.green} Sent summary e-mail to ${email_address} (mail)-")
+-        }
+-    }
+-
+-    // Write summary e-mail HTML to a file
+-    def output_hf = new File(workflow.launchDir.toString(), ".pipeline_report.html")
+-    output_hf.withWriter { w -> w << email_html }
+-    nextflow.extension.FilesEx.copyTo(output_hf.toPath(), "${outdir}/pipeline_info/pipeline_report.html")
+-    output_hf.delete()
+-
+-    // Write summary e-mail TXT to a file
+-    def output_tf = new File(workflow.launchDir.toString(), ".pipeline_report.txt")
+-    output_tf.withWriter { w -> w << email_txt }
+-    nextflow.extension.FilesEx.copyTo(output_tf.toPath(), "${outdir}/pipeline_info/pipeline_report.txt")
+-    output_tf.delete()
+-}
+-
+-//
+-// Print pipeline summary on completion
+-//
+-def completionSummary(monochrome_logs=true) {
+-    def colors = logColours(monochrome_logs) as Map
+-    if (workflow.success) {
+-        if (workflow.stats.ignoredCount == 0) {
+-            log.info("-${colors.purple}[${workflow.manifest.name}]${colors.green} Pipeline completed successfully${colors.reset}-")
+-        }
+-        else {
+-            log.info("-${colors.purple}[${workflow.manifest.name}]${colors.yellow} Pipeline completed successfully, but with errored process(es) ${colors.reset}-")
+-        }
+-    }
+-    else {
+-        log.info("-${colors.purple}[${workflow.manifest.name}]${colors.red} Pipeline completed with errors${colors.reset}-")
+-    }
+-}
+diff --git a/subworkflows/nf-core/utils_nfcore_pipeline/meta.yml b/subworkflows/nf-core/utils_nfcore_pipeline/meta.yml
+deleted file mode 100644
+index d08d243..0000000
+--- a/subworkflows/nf-core/utils_nfcore_pipeline/meta.yml
++++ /dev/null
+@@ -1,24 +0,0 @@
+-# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/subworkflows/yaml-schema.json
+-name: "UTILS_NFCORE_PIPELINE"
+-description: Subworkflow with utility functions specific to the nf-core pipeline template
+-keywords:
+-  - utility
+-  - pipeline
+-  - initialise
+-  - version
+-components: []
+-input:
+-  - nextflow_cli_args:
+-      type: list
+-      description: |
+-        Nextflow CLI positional arguments
+-output:
+-  - success:
+-      type: boolean
+-      description: |
+-        Dummy output to indicate success
+-authors:
+-  - "@adamrtalbot"
+-maintainers:
+-  - "@adamrtalbot"
+-  - "@maxulysse"
+diff --git a/subworkflows/nf-core/utils_nfcore_pipeline/tests/main.function.nf.test b/subworkflows/nf-core/utils_nfcore_pipeline/tests/main.function.nf.test
+deleted file mode 100644
+index f117040..0000000
+--- a/subworkflows/nf-core/utils_nfcore_pipeline/tests/main.function.nf.test
++++ /dev/null
+@@ -1,126 +0,0 @@
+-
+-nextflow_function {
+-
+-    name "Test Functions"
+-    script "../main.nf"
+-    config "subworkflows/nf-core/utils_nfcore_pipeline/tests/nextflow.config"
+-    tag "subworkflows"
+-    tag "subworkflows_nfcore"
+-    tag "utils_nfcore_pipeline"
+-    tag "subworkflows/utils_nfcore_pipeline"
+-
+-    test("Test Function checkConfigProvided") {
+-
+-        function "checkConfigProvided"
+-
+-        then {
+-            assertAll(
+-                { assert function.success },
+-                { assert snapshot(function.result).match() }
+-            )
+-        }
+-    }
+-
+-    test("Test Function checkProfileProvided") {
+-
+-        function "checkProfileProvided"
+-
+-        when {
+-            function {
+-                """
+-                input[0] = []
+-                """
+-            }
+-        }
+-
+-        then {
+-            assertAll(
+-                { assert function.success },
+-                { assert snapshot(function.result).match() }
+-            )
+-        }
+-    }
+-
+-    test("Test Function without logColours") {
+-
+-        function "logColours"
+-
+-        when {
+-            function {
+-                """
+-                input[0] = true
+-                """
+-            }
+-        }
+-
+-        then {
+-            assertAll(
+-                { assert function.success },
+-                { assert snapshot(function.result).match() }
+-            )
+-        }
+-    }
+-
+-    test("Test Function with logColours") {
+-        function "logColours"
+-
+-        when {
+-            function {
+-                """
+-                input[0] = false
+-                """
+-            }
+-        }
+-
+-        then {
+-            assertAll(
+-                { assert function.success },
+-                { assert snapshot(function.result).match() }
+-            )
+-        }
+-    }
+-
+-    test("Test Function getSingleReport with a single file") {
+-        function "getSingleReport"
+-
+-        when {
+-            function {
+-                """
+-                input[0] = file(params.modules_testdata_base_path + '/generic/tsv/test.tsv', checkIfExists: true)
+-                """
+-            }
+-        }
+-
+-        then {
+-            assertAll(
+-                { assert function.success },
+-                { assert function.result.contains("test.tsv") }
+-            )
+-        }
+-    }
+-
+-    test("Test Function getSingleReport with multiple files") {
+-        function "getSingleReport"
+-
+-        when {
+-            function {
+-                """
+-                input[0] = [
+-                    file(params.modules_testdata_base_path + '/generic/tsv/test.tsv', checkIfExists: true),
+-                    file(params.modules_testdata_base_path + '/generic/tsv/network.tsv', checkIfExists: true),
+-                    file(params.modules_testdata_base_path + '/generic/tsv/expression.tsv', checkIfExists: true)
+-                ]
+-                """
+-            }
+-        }
+-
+-        then {
+-            assertAll(
+-                { assert function.success },
+-                { assert function.result.contains("test.tsv") },
+-                { assert !function.result.contains("network.tsv") },
+-                { assert !function.result.contains("expression.tsv") }
+-            )
+-        }
+-    }
+-}
+diff --git a/subworkflows/nf-core/utils_nfcore_pipeline/tests/main.function.nf.test.snap b/subworkflows/nf-core/utils_nfcore_pipeline/tests/main.function.nf.test.snap
+deleted file mode 100644
+index 02c6701..0000000
+--- a/subworkflows/nf-core/utils_nfcore_pipeline/tests/main.function.nf.test.snap
++++ /dev/null
+@@ -1,136 +0,0 @@
+-{
+-    "Test Function checkProfileProvided": {
+-        "content": null,
+-        "meta": {
+-            "nf-test": "0.8.4",
+-            "nextflow": "23.10.1"
+-        },
+-        "timestamp": "2024-02-28T12:03:03.360873"
+-    },
+-    "Test Function checkConfigProvided": {
+-        "content": [
+-            true
+-        ],
+-        "meta": {
+-            "nf-test": "0.8.4",
+-            "nextflow": "23.10.1"
+-        },
+-        "timestamp": "2024-02-28T12:02:59.729647"
+-    },
+-    "Test Function without logColours": {
+-        "content": [
+-            {
+-                "reset": "",
+-                "bold": "",
+-                "dim": "",
+-                "underlined": "",
+-                "blink": "",
+-                "reverse": "",
+-                "hidden": "",
+-                "black": "",
+-                "red": "",
+-                "green": "",
+-                "yellow": "",
+-                "blue": "",
+-                "purple": "",
+-                "cyan": "",
+-                "white": "",
+-                "bblack": "",
+-                "bred": "",
+-                "bgreen": "",
+-                "byellow": "",
+-                "bblue": "",
+-                "bpurple": "",
+-                "bcyan": "",
+-                "bwhite": "",
+-                "ublack": "",
+-                "ured": "",
+-                "ugreen": "",
+-                "uyellow": "",
+-                "ublue": "",
+-                "upurple": "",
+-                "ucyan": "",
+-                "uwhite": "",
+-                "iblack": "",
+-                "ired": "",
+-                "igreen": "",
+-                "iyellow": "",
+-                "iblue": "",
+-                "ipurple": "",
+-                "icyan": "",
+-                "iwhite": "",
+-                "biblack": "",
+-                "bired": "",
+-                "bigreen": "",
+-                "biyellow": "",
+-                "biblue": "",
+-                "bipurple": "",
+-                "bicyan": "",
+-                "biwhite": ""
+-            }
+-        ],
+-        "meta": {
+-            "nf-test": "0.8.4",
+-            "nextflow": "23.10.1"
+-        },
+-        "timestamp": "2024-02-28T12:03:17.969323"
+-    },
+-    "Test Function with logColours": {
+-        "content": [
+-            {
+-                "reset": "\u001b[0m",
+-                "bold": "\u001b[1m",
+-                "dim": "\u001b[2m",
+-                "underlined": "\u001b[4m",
+-                "blink": "\u001b[5m",
+-                "reverse": "\u001b[7m",
+-                "hidden": "\u001b[8m",
+-                "black": "\u001b[0;30m",
+-                "red": "\u001b[0;31m",
+-                "green": "\u001b[0;32m",
+-                "yellow": "\u001b[0;33m",
+-                "blue": "\u001b[0;34m",
+-                "purple": "\u001b[0;35m",
+-                "cyan": "\u001b[0;36m",
+-                "white": "\u001b[0;37m",
+-                "bblack": "\u001b[1;30m",
+-                "bred": "\u001b[1;31m",
+-                "bgreen": "\u001b[1;32m",
+-                "byellow": "\u001b[1;33m",
+-                "bblue": "\u001b[1;34m",
+-                "bpurple": "\u001b[1;35m",
+-                "bcyan": "\u001b[1;36m",
+-                "bwhite": "\u001b[1;37m",
+-                "ublack": "\u001b[4;30m",
+-                "ured": "\u001b[4;31m",
+-                "ugreen": "\u001b[4;32m",
+-                "uyellow": "\u001b[4;33m",
+-                "ublue": "\u001b[4;34m",
+-                "upurple": "\u001b[4;35m",
+-                "ucyan": "\u001b[4;36m",
+-                "uwhite": "\u001b[4;37m",
+-                "iblack": "\u001b[0;90m",
+-                "ired": "\u001b[0;91m",
+-                "igreen": "\u001b[0;92m",
+-                "iyellow": "\u001b[0;93m",
+-                "iblue": "\u001b[0;94m",
+-                "ipurple": "\u001b[0;95m",
+-                "icyan": "\u001b[0;96m",
+-                "iwhite": "\u001b[0;97m",
+-                "biblack": "\u001b[1;90m",
+-                "bired": "\u001b[1;91m",
+-                "bigreen": "\u001b[1;92m",
+-                "biyellow": "\u001b[1;93m",
+-                "biblue": "\u001b[1;94m",
+-                "bipurple": "\u001b[1;95m",
+-                "bicyan": "\u001b[1;96m",
+-                "biwhite": "\u001b[1;97m"
+-            }
+-        ],
+-        "meta": {
+-            "nf-test": "0.8.4",
+-            "nextflow": "23.10.1"
+-        },
+-        "timestamp": "2024-02-28T12:03:21.714424"
+-    }
+-}
+\ No newline at end of file
+diff --git a/subworkflows/nf-core/utils_nfcore_pipeline/tests/main.nf.test b/subworkflows/nf-core/utils_nfcore_pipeline/tests/main.nf.test
+deleted file mode 100644
+index 8940d32..0000000
+--- a/subworkflows/nf-core/utils_nfcore_pipeline/tests/main.nf.test
++++ /dev/null
+@@ -1,29 +0,0 @@
+-nextflow_workflow {
+-
+-    name "Test Workflow UTILS_NFCORE_PIPELINE"
+-    script "../main.nf"
+-    config "subworkflows/nf-core/utils_nfcore_pipeline/tests/nextflow.config"
+-    workflow "UTILS_NFCORE_PIPELINE"
+-    tag "subworkflows"
+-    tag "subworkflows_nfcore"
+-    tag "utils_nfcore_pipeline"
+-    tag "subworkflows/utils_nfcore_pipeline"
+-
+-    test("Should run without failures") {
+-
+-        when {
+-            workflow {
+-                """
+-                input[0] = []
+-                """
+-            }
+-        }
+-
+-        then {
+-            assertAll(
+-                { assert workflow.success },
+-                { assert snapshot(workflow.out).match() }
+-            )
+-        }
+-    }
+-}
+diff --git a/subworkflows/nf-core/utils_nfcore_pipeline/tests/main.nf.test.snap b/subworkflows/nf-core/utils_nfcore_pipeline/tests/main.nf.test.snap
+deleted file mode 100644
+index 859d103..0000000
+--- a/subworkflows/nf-core/utils_nfcore_pipeline/tests/main.nf.test.snap
++++ /dev/null
+@@ -1,19 +0,0 @@
+-{
+-    "Should run without failures": {
+-        "content": [
+-            {
+-                "0": [
+-                    true
+-                ],
+-                "valid_config": [
+-                    true
+-                ]
+-            }
+-        ],
+-        "meta": {
+-            "nf-test": "0.8.4",
+-            "nextflow": "23.10.1"
+-        },
+-        "timestamp": "2024-02-28T12:03:25.726491"
+-    }
+-}
+\ No newline at end of file
+diff --git a/subworkflows/nf-core/utils_nfcore_pipeline/tests/main.workflow.nf.test b/subworkflows/nf-core/utils_nfcore_pipeline/tests/main.workflow.nf.test
+deleted file mode 100644
+index 8940d32..0000000
+--- a/subworkflows/nf-core/utils_nfcore_pipeline/tests/main.workflow.nf.test
++++ /dev/null
+@@ -1,29 +0,0 @@
+-nextflow_workflow {
+-
+-    name "Test Workflow UTILS_NFCORE_PIPELINE"
+-    script "../main.nf"
+-    config "subworkflows/nf-core/utils_nfcore_pipeline/tests/nextflow.config"
+-    workflow "UTILS_NFCORE_PIPELINE"
+-    tag "subworkflows"
+-    tag "subworkflows_nfcore"
+-    tag "utils_nfcore_pipeline"
+-    tag "subworkflows/utils_nfcore_pipeline"
+-
+-    test("Should run without failures") {
+-
+-        when {
+-            workflow {
+-                """
+-                input[0] = []
+-                """
+-            }
+-        }
+-
+-        then {
+-            assertAll(
+-                { assert workflow.success },
+-                { assert snapshot(workflow.out).match() }
+-            )
+-        }
+-    }
+-}
+diff --git a/subworkflows/nf-core/utils_nfcore_pipeline/tests/main.workflow.nf.test.snap b/subworkflows/nf-core/utils_nfcore_pipeline/tests/main.workflow.nf.test.snap
+deleted file mode 100644
+index 859d103..0000000
+--- a/subworkflows/nf-core/utils_nfcore_pipeline/tests/main.workflow.nf.test.snap
++++ /dev/null
+@@ -1,19 +0,0 @@
+-{
+-    "Should run without failures": {
+-        "content": [
+-            {
+-                "0": [
+-                    true
+-                ],
+-                "valid_config": [
+-                    true
+-                ]
+-            }
+-        ],
+-        "meta": {
+-            "nf-test": "0.8.4",
+-            "nextflow": "23.10.1"
+-        },
+-        "timestamp": "2024-02-28T12:03:25.726491"
+-    }
+-}
+\ No newline at end of file
+diff --git a/subworkflows/nf-core/utils_nfcore_pipeline/tests/nextflow.config b/subworkflows/nf-core/utils_nfcore_pipeline/tests/nextflow.config
+deleted file mode 100644
+index d0a926b..0000000
+--- a/subworkflows/nf-core/utils_nfcore_pipeline/tests/nextflow.config
++++ /dev/null
+@@ -1,9 +0,0 @@
+-manifest {
+-    name            = 'nextflow_workflow'
+-    author          = """nf-core"""
+-    homePage        = 'https://127.0.0.1'
+-    description     = """Dummy pipeline"""
+-    nextflowVersion  = '!>=23.04.0'
+-    version         = '9.9.9'
+-    doi             = 'https://doi.org/10.5281/zenodo.5070524'
+-}
+diff --git a/workflows/demo.nf b/workflows/demo.nf
+index 36d4f62..dc062ad 100644
+--- a/workflows/demo.nf
++++ b/workflows/demo.nf
+@@ -7,9 +7,7 @@ include { FASTQC                 } from '../modules/nf-core/fastqc/main'
+ include { SEQTK_TRIM             } from '../modules/nf-core/seqtk/trim/main'
+ include { MULTIQC                } from '../modules/nf-core/multiqc/main'
+ include { paramsSummaryMap       } from 'plugin/nf-schema'
+-include { paramsSummaryMultiqc   } from '../subworkflows/nf-core/utils_nfcore_pipeline'
+-include { softwareVersionsToYAML } from '../subworkflows/nf-core/utils_nfcore_pipeline'
+-include { methodsDescriptionText } from '../subworkflows/local/utils_nfcore_demo_pipeline'
++include { paramsSummaryMultiqc; collectVersions; methodsDescriptionText } from 'plugin/nf-core-utils'
+ 
+ include { COWPY                  } from '../modules/local/cowpy/main'
+ 
+@@ -56,25 +54,9 @@ workflow DEMO {
+     //
+     // Collate and save software versions
+     //
+-    def topic_versions = channel.topic("versions")
+-        .distinct()
+-        .branch { entry ->
+-            versions_file: entry instanceof Path
+-            versions_tuple: true
+-        }
+-
+-    def topic_versions_string = topic_versions.versions_tuple
+-        .map { process, tool, version ->
+-            [process[process.lastIndexOf(':') + 1..-1], "  ${tool}: ${version}"]
+-        }
+-        .groupTuple(by: 0)
+-        .map { process, tool_versions ->
+-            tool_versions.unique().sort()
+-            "${process}:\n${tool_versions.join('\n')}"
+-        }
+-
+-    def ch_collated_versions = softwareVersionsToYAML(ch_versions.mix(topic_versions.versions_file))
+-        .mix(topic_versions_string)
++    def ch_collated_versions = channel.topic('versions')
++        .toList()
++        .map { collected -> collectVersions(collected) }
+         .collectFile(
+             storeDir: "${outdir}/pipeline_info",
+             name: 'nf_core_' + 'demo_software_' + 'mqc_' + 'versions.yml',
+@@ -92,7 +74,7 @@ workflow DEMO {
+     def ch_multiqc_custom_methods_description = multiqc_methods_description
+         ? file(multiqc_methods_description, checkIfExists: true)
+         : file("${projectDir}/assets/methods_description_template.yml", checkIfExists: true)
+-    def ch_methods_description = channel.value(methodsDescriptionText(ch_multiqc_custom_methods_description))
++    def ch_methods_description = channel.value(methodsDescriptionText(ch_multiqc_custom_methods_description, [:], [tool_citations: '', tool_bibliography: '']))
+     ch_multiqc_files = ch_multiqc_files.mix(ch_methods_description.collectFile(name: 'methods_description_mqc.yaml', sort: true))
+     MULTIQC(
+         ch_multiqc_files.flatten().collect().map { files ->
+-- 
+2.55.0
+

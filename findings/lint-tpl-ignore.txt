@@ -1,0 +1,108 @@
+
+
+                                          ,--./,-.
+          ___     __   __   __   ___     /,-._.--~\ 
+    |\ | |__  __ /  ` /  \ |__) |__         }  {
+    | \| |       \__, \__/ |  \ |___     \`-._,-`-,
+                                          `._,._,'
+
+    nf-core/tools version 4.2.2 - https://nf-co.re
+
+
+
+INFO     Testing pipeline: <scratch>/tpl-gen/nf-core-testpipeline       
+
+INFO     Saving metadata file to '/var/folders/yw/ggb7hm6j66s8ktsynjfg0jqm0000gn/T/tmph3efmal2/nf-core-testpipeline'                                                                                    
+INFO     Generated container configs for the pipeline.                                                                                                                                                  
+INFO     Generated container configs for the pipeline.                                                                                                                                                  
+
+
+
+
+
+╭─ [?] 1 Pipeline Test Fixed ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                                                                                                                                      │
+│ rocrate_readme_sync: Fixed: add the same description from README.md to the RO-Crate metadata.                                                                                                        │
+│                                                                                                                                                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ [?] 2 Pipeline Tests Ignored ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                                                                                                                                      │
+│ files_exist: File is ignored: assets/sendmail_template.txt                                                                                                                                           │
+│ files_unchanged: File ignored due to lint config: assets/sendmail_template.txt                                                                                                                       │
+│                                                                                                                                                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ [!] 30 Pipeline Test Warnings ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                                                                                                                                      │
+│ nextflow_config: Config variable not found: manifest.diagram                                                                                                                                         │
+│ readme: README contains the placeholder zenodo.XXXXXXX. This should be replaced with the zenodo doi (after the first release).                                                                       │
+│ pipeline_todos: TODO string in CHANGELOG.md: ## v1.0.0dev - [unreleased replace with date on release ]                                                                                               │
+│ pipeline_todos: TODO string in README.md: TODO nf-core:                                                                                                                                              │
+│ pipeline_todos: TODO string in README.md: Include a figure that guides the user through the major workflow steps. Many nf-core                                                                       │
+│ pipeline_todos: TODO string in README.md: Fill in short bullet-pointed list of the default steps in the pipeline 1. Read QC (FastQC)2. Present QC for raw reads (MultiQC)                            │
+│ pipeline_todos: TODO string in README.md: Describe the minimum required steps to execute the pipeline, e.g. how to prepare samplesheets.                                                             │
+│ pipeline_todos: TODO string in README.md: update the following command to include all required parameters for a minimal example                                                                      │
+│ pipeline_todos: TODO string in README.md: If applicable, make list of people who have also contributed                                                                                               │
+│ pipeline_todos: TODO string in README.md: Add citation for pipeline after first release. Uncomment lines below and update Zenodo doi and badge at the top of this file.                              │
+│ pipeline_todos: TODO string in README.md: Add bibliography of tools and data used in your pipeline                                                                                                   │
+│ pipeline_todos: TODO string in nextflow.config: Specify your pipeline's command line flags                                                                                                           │
+│ pipeline_todos: TODO string in nextflow.config: Optionally, you can add a pipeline-specific nf-core config at https://github.com/nf-core/configs                                                     │
+│ pipeline_todos: TODO string in nextflow.config: Update the field with the details of the contributors to your pipeline. New with Nextflow version 24.10.0                                            │
+│ pipeline_todos: TODO string in nextflow.config: Make a metro map and add relative path to the SVG below. See https://nf-co.re/docs/community/brand/workflow-schematics                               │
+│ pipeline_todos: TODO string in main.nf: Remove this line if you don't need a FASTA file                                                                                                              │
+│ pipeline_todos: TODO string in main.nf: Optionally add in-text citation tools to this list.                                                                                                          │
+│ pipeline_todos: TODO string in main.nf: Optionally add bibliographic entries to this list.                                                                                                           │
+│ pipeline_todos: TODO string in nextflow.config: Specify any additional parameters here                                                                                                               │
+│ pipeline_todos: TODO string in usage.md: Add documentation about anything specific to running your pipeline. For general topics, please point to (and add to) the main nf-core website.              │
+│ pipeline_todos: TODO string in output.md: Write this documentation describing your workflow's output                                                                                                 │
+│ pipeline_todos: TODO string in CONTRIBUTING.md: Add any pipeline specific contribution guidelines here, such as coding styles, procedures, checklists etc.                                           │
+│ pipeline_todos: TODO string in awsfulltest.yml: You can customise AWS full pipeline tests as required                                                                                                │
+│ pipeline_todos: TODO string in methods_description_template.yml: #Update the HTML below to your preferred methods description, e.g. add publication citation for this pipeline                       │
+│ pipeline_todos: TODO string in test_full.config: Specify the paths to your full test data ( on nf-core/test-datasets or directly in repositories, e.g. SRA)                                          │
+│ pipeline_todos: TODO string in test_full.config: Give any required params for the test so that command line flags are not needed                                                                     │
+│ pipeline_todos: TODO string in base.config: Check the defaults for all processes                                                                                                                     │
+│ pipeline_todos: TODO string in base.config: Customise requirements for specific processes.                                                                                                           │
+│ pipeline_todos: TODO string in test.config: Specify the paths to your test data on nf-core/test-datasets                                                                                             │
+│ pipeline_todos: TODO string in test.config: Give any required params for the test so that command line flags are not needed                                                                          │
+│                                                                                                                                                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ [✗] 1 Pipeline Test Failed ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                                                                                                                                      │
+│ files_unchanged: .github/workflows/branch.yml does not match the template                                                                                                                            │
+│                                                                                                                                                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+╭─ [!] 2 Module Test Warnings ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│             ╷                         ╷                                                                                                                                                              │
+│ Module name │ File path               │ Test message                                                                                                                                                 │
+│╶────────────┼─────────────────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╴│
+│ fastqc      │ modules/nf-core/fastqc  │ module_version: New version available                                                                                                                        │
+│ multiqc     │ modules/nf-core/multiqc │ module_version: New version available                                                                                                                        │
+│             ╵                         ╵                                                                                                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+╭─ [!] 5 Subworkflow Test Warnings ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│                                    ╷                                                                ╷                                                                                                │
+│ Subworkflow name                   │ File path                                                      │ Test message                                                                                   │
+│╶───────────────────────────────────┼────────────────────────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────╴│
+│ utils_nfcore_testpipeline_pipeline │ subworkflows/local/utils_nfcore_testpipeline_pipeline/main.nf  │ main_nf_include_used: Included component 'paramsHelp' not used in main.nf                      │
+│ utils_nfcore_testpipeline_pipeline │ subworkflows/local/utils_nfcore_testpipeline_pipeline/meta.yml │ meta_yml_exists: Subworkflow meta.yml does not exist                                           │
+│ utils_nfcore_testpipeline_pipeline │ subworkflows/local/utils_nfcore_testpipeline_pipeline/main.nf  │ subworkflow_todo: TODO string in main.nf: Optionally add bibliographic entries to this list.   │
+│ utils_nfcore_testpipeline_pipeline │ subworkflows/local/utils_nfcore_testpipeline_pipeline/main.nf  │ subworkflow_todo: TODO string in main.nf: Optionally add in-text citation tools to this list.  │
+│ utils_nfschema_plugin              │ subworkflows/nf-core/utils_nfschema_plugin                     │ subworkflow_version: New version available                                                     │
+│                                    ╵                                                                ╵                                                                                                │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭───────────────────────╮
+│ LINT RESULTS SUMMARY  │
+├───────────────────────┤
+│ [✔] 229 Tests Passed  │
+│ [?]   1 Test Fixed    │
+│ [?]   2 Tests Ignored │
+│ [!]  37 Test Warnings │
+│ [✗]   1 Test Failed   │
+╰───────────────────────╯
+
+Tip: Some of these linting errors can automatically be resolved with the following command:
+
+    nf-core pipelines lint --dir <scratch>/tpl-gen/nf-core-testpipeline 
+--fix files_unchanged
+
