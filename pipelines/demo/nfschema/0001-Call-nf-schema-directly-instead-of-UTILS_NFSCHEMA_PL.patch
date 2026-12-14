@@ -1,0 +1,509 @@
+From 4386cb7fb0af3ed0bb02a86355001bc8ecd28924 Mon Sep 17 00:00:00 2001
+From: harness <harness@localhost>
+Date: Mon, 14 Dec 2026 15:12:36 +0100
+Subject: [PATCH] Call nf-schema directly instead of UTILS_NFSCHEMA_PLUGIN,
+ following nf-core/nf-core-utils#145 @ 5e0b839
+
+---
+ modules.json                                  |   5 -
+ .../local/utils_nfcore_demo_pipeline/main.nf  |  35 ++--
+ .../nf-core/utils_nfschema_plugin/main.nf     |  73 --------
+ .../nf-core/utils_nfschema_plugin/meta.yml    |  35 ----
+ .../utils_nfschema_plugin/tests/main.nf.test  | 173 ------------------
+ .../tests/nextflow.config                     |   8 -
+ .../tests/nextflow_schema.json                |  96 ----------
+ 7 files changed, 23 insertions(+), 402 deletions(-)
+ delete mode 100644 subworkflows/nf-core/utils_nfschema_plugin/main.nf
+ delete mode 100644 subworkflows/nf-core/utils_nfschema_plugin/meta.yml
+ delete mode 100644 subworkflows/nf-core/utils_nfschema_plugin/tests/main.nf.test
+ delete mode 100644 subworkflows/nf-core/utils_nfschema_plugin/tests/nextflow.config
+ delete mode 100644 subworkflows/nf-core/utils_nfschema_plugin/tests/nextflow_schema.json
+
+diff --git a/modules.json b/modules.json
+index 72f2f0e..7818ca9 100644
+--- a/modules.json
++++ b/modules.json
+@@ -24,11 +24,6 @@
+             },
+             "subworkflows": {
+                 "nf-core": {
+-                    "utils_nfschema_plugin": {
+-                        "branch": "master",
+-                        "git_sha": "fdc08b8b1ae74f56686ce21f7ea11ad11990ce57",
+-                        "installed_by": ["subworkflows"]
+-                    }
+                 }
+             }
+         }
+diff --git a/subworkflows/local/utils_nfcore_demo_pipeline/main.nf b/subworkflows/local/utils_nfcore_demo_pipeline/main.nf
+index 67425e8..59bb40a 100644
+--- a/subworkflows/local/utils_nfcore_demo_pipeline/main.nf
++++ b/subworkflows/local/utils_nfcore_demo_pipeline/main.nf
+@@ -8,8 +8,9 @@
+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ */
+ 
+-include { UTILS_NFSCHEMA_PLUGIN   } from '../../nf-core/utils_nfschema_plugin'
+ include { paramsSummaryMap        } from 'plugin/nf-schema'
++include { validateParameters } from 'plugin/nf-schema'
++include { paramsSummaryLog } from 'plugin/nf-schema'
+ include { samplesheetToList       } from 'plugin/nf-schema'
+ include { paramsHelp              } from 'plugin/nf-schema'
+ include { checkConfigProvided; checkProfileProvided; getWorkflowVersion; dumpParametersToJSON; checkCondaChannels; completionEmail; completionSummary; genomeExistsError } from 'plugin/nf-core-utils'
+@@ -77,17 +78,27 @@ workflow PIPELINE_INITIALISATION {
+ 
+     command = "nextflow run ${workflow.manifest.name} -profile <docker/singularity/.../institute> --input samplesheet.csv --outdir <OUTDIR>"
+ 
+-    UTILS_NFSCHEMA_PLUGIN(
+-        workflow,
+-        validate_params,
+-        null,
+-        help,
+-        help_full,
+-        show_hidden,
+-        before_text,
+-        after_text,
+-        command,
+-    )
++    if (help || help_full) {
++        log.info(paramsHelp(
++            [
++                beforeText: before_text,
++                afterText: after_text,
++                command: command,
++                showHidden: show_hidden,
++                fullHelp: help_full,
++            ],
++            (help instanceof String && help != "true") ? help : "",
++        ))
++        System.exit(0)
++    }
++
++    log.info(before_text)
++    log.info(paramsSummaryLog(workflow))
++    log.info(after_text)
++
++    if (validate_params) {
++        validateParameters()
++    }
+ 
+     //
+     // Check config provided to the pipeline
+diff --git a/subworkflows/nf-core/utils_nfschema_plugin/main.nf b/subworkflows/nf-core/utils_nfschema_plugin/main.nf
+deleted file mode 100644
+index 1df8b76..0000000
+--- a/subworkflows/nf-core/utils_nfschema_plugin/main.nf
++++ /dev/null
+@@ -1,73 +0,0 @@
+-//
+-// Subworkflow that uses the nf-schema plugin to validate parameters and render the parameter summary
+-//
+-
+-include { paramsSummaryLog   } from 'plugin/nf-schema'
+-include { validateParameters } from 'plugin/nf-schema'
+-include { paramsHelp         } from 'plugin/nf-schema'
+-
+-workflow UTILS_NFSCHEMA_PLUGIN {
+-
+-    take:
+-    input_workflow      // workflow: the workflow object used by nf-schema to get metadata from the workflow
+-    validate_params     // boolean:  validate the parameters
+-    parameters_schema   // string:   path to the parameters JSON schema.
+-                        //           this has to be the same as the schema given to `validation.parametersSchema`
+-                        //           when this input is empty it will automatically use the configured schema or
+-                        //           "${projectDir}/nextflow_schema.json" as default. This input should not be empty
+-                        //           for meta pipelines
+-    help                // boolean:  show help message
+-    help_full           // boolean:  show full help message
+-    show_hidden         // boolean:  show hidden parameters in help message
+-    before_text         // string:   text to show before the help message and parameters summary
+-    after_text          // string:   text to show after the help message and parameters summary
+-    command             // string:   an example command of the pipeline
+-
+-    main:
+-
+-    if(help || help_full) {
+-        help_options = [
+-            beforeText: before_text,
+-            afterText: after_text,
+-            command: command,
+-            showHidden: show_hidden,
+-            fullHelp: help_full,
+-        ]
+-        if(parameters_schema) {
+-            help_options << [parametersSchema: parameters_schema]
+-        }
+-        log.info paramsHelp(
+-            help_options,
+-            (params.help instanceof String && params.help != "true") ? params.help : "",
+-        )
+-        exit 0
+-    }
+-
+-    //
+-    // Print parameter summary to stdout. This will display the parameters
+-    // that differ from the default given in the JSON schema
+-    //
+-
+-    summary_options = [:]
+-    if(parameters_schema) {
+-        summary_options << [parametersSchema: parameters_schema]
+-    }
+-    log.info before_text
+-    log.info paramsSummaryLog(summary_options, input_workflow)
+-    log.info after_text
+-
+-    //
+-    // Validate the parameters using nextflow_schema.json or the schema
+-    // given via the validation.parametersSchema configuration option
+-    //
+-    if(validate_params) {
+-        validateOptions = [:]
+-        if(parameters_schema) {
+-            validateOptions << [parametersSchema: parameters_schema]
+-        }
+-        validateParameters(validateOptions)
+-    }
+-
+-    emit:
+-    dummy_emit = true
+-}
+diff --git a/subworkflows/nf-core/utils_nfschema_plugin/meta.yml b/subworkflows/nf-core/utils_nfschema_plugin/meta.yml
+deleted file mode 100644
+index f7d9f02..0000000
+--- a/subworkflows/nf-core/utils_nfschema_plugin/meta.yml
++++ /dev/null
+@@ -1,35 +0,0 @@
+-# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/subworkflows/yaml-schema.json
+-name: "utils_nfschema_plugin"
+-description: Run nf-schema to validate parameters and create a summary of changed parameters
+-keywords:
+-  - validation
+-  - JSON schema
+-  - plugin
+-  - parameters
+-  - summary
+-components: []
+-input:
+-  - input_workflow:
+-      type: object
+-      description: |
+-        The workflow object of the used pipeline.
+-        This object contains meta data used to create the params summary log
+-  - validate_params:
+-      type: boolean
+-      description: Validate the parameters and error if invalid.
+-  - parameters_schema:
+-      type: string
+-      description: |
+-        Path to the parameters JSON schema.
+-        This has to be the same as the schema given to the `validation.parametersSchema` config
+-        option. When this input is empty it will automatically use the configured schema or
+-        "${projectDir}/nextflow_schema.json" as default. The schema should not be given in this way
+-        for meta pipelines.
+-output:
+-  - dummy_emit:
+-      type: boolean
+-      description: Dummy emit to make nf-core subworkflows lint happy
+-authors:
+-  - "@nvnieuwk"
+-maintainers:
+-  - "@nvnieuwk"
+diff --git a/subworkflows/nf-core/utils_nfschema_plugin/tests/main.nf.test b/subworkflows/nf-core/utils_nfschema_plugin/tests/main.nf.test
+deleted file mode 100644
+index c977917..0000000
+--- a/subworkflows/nf-core/utils_nfschema_plugin/tests/main.nf.test
++++ /dev/null
+@@ -1,173 +0,0 @@
+-nextflow_workflow {
+-
+-    name "Test Subworkflow UTILS_NFSCHEMA_PLUGIN"
+-    script "../main.nf"
+-    workflow "UTILS_NFSCHEMA_PLUGIN"
+-
+-    tag "subworkflows"
+-    tag "subworkflows_nfcore"
+-    tag "subworkflows/utils_nfschema_plugin"
+-    tag "plugin/nf-schema"
+-
+-    config "./nextflow.config"
+-
+-    test("Should run nothing") {
+-
+-        when {
+-
+-            params {
+-                test_data   = ''
+-            }
+-
+-            workflow {
+-                """
+-                validate_params = false
+-                input[0] = workflow
+-                input[1] = validate_params
+-                input[2] = ""
+-                input[3] = false
+-                input[4] = false
+-                input[5] = false
+-                input[6] = ""
+-                input[7] = ""
+-                input[8] = ""
+-                """
+-            }
+-        }
+-
+-        then {
+-            assertAll(
+-                { assert workflow.success }
+-            )
+-        }
+-    }
+-
+-    test("Should validate params") {
+-
+-        when {
+-
+-            params {
+-                test_data   = ''
+-                outdir      = null
+-            }
+-
+-            workflow {
+-                """
+-                validate_params = true
+-                input[0] = workflow
+-                input[1] = validate_params
+-                input[2] = ""
+-                input[3] = false
+-                input[4] = false
+-                input[5] = false
+-                input[6] = ""
+-                input[7] = ""
+-                input[8] = ""
+-                """
+-            }
+-        }
+-
+-        then {
+-            assertAll(
+-                { assert workflow.failed },
+-                { assert workflow.stdout.any { it.contains('ERROR ~ Validation of pipeline parameters failed!') } }
+-            )
+-        }
+-    }
+-
+-    test("Should run nothing - custom schema") {
+-
+-        when {
+-
+-            params {
+-                test_data   = ''
+-            }
+-
+-            workflow {
+-                """
+-                validate_params = false
+-                input[0] = workflow
+-                input[1] = validate_params
+-                input[2] = "${projectDir}/subworkflows/nf-core/utils_nfschema_plugin/tests/nextflow_schema.json"
+-                input[3] = false
+-                input[4] = false
+-                input[5] = false
+-                input[6] = ""
+-                input[7] = ""
+-                input[8] = ""
+-                """
+-            }
+-        }
+-
+-        then {
+-            assertAll(
+-                { assert workflow.success }
+-            )
+-        }
+-    }
+-
+-    test("Should validate params - custom schema") {
+-
+-        when {
+-
+-            params {
+-                test_data   = ''
+-                outdir      = null
+-            }
+-
+-            workflow {
+-                """
+-                validate_params = true
+-                input[0] = workflow
+-                input[1] = validate_params
+-                input[2] = "${projectDir}/subworkflows/nf-core/utils_nfschema_plugin/tests/nextflow_schema.json"
+-                input[3] = false
+-                input[4] = false
+-                input[5] = false
+-                input[6] = ""
+-                input[7] = ""
+-                input[8] = ""
+-                """
+-            }
+-        }
+-
+-        then {
+-            assertAll(
+-                { assert workflow.failed },
+-                { assert workflow.stdout.any { it.contains('ERROR ~ Validation of pipeline parameters failed!') } }
+-            )
+-        }
+-    }
+-
+-    test("Should create a help message") {
+-
+-        when {
+-
+-            params {
+-                test_data   = ''
+-                outdir      = null
+-            }
+-
+-            workflow {
+-                """
+-                validate_params = true
+-                input[0] = workflow
+-                input[1] = validate_params
+-                input[2] = "${projectDir}/subworkflows/nf-core/utils_nfschema_plugin/tests/nextflow_schema.json"
+-                input[3] = true
+-                input[4] = false
+-                input[5] = false
+-                input[6] = "Before"
+-                input[7] = "After"
+-                input[8] = "nextflow run test/test"
+-                """
+-            }
+-        }
+-
+-        then {
+-            assertAll(
+-                { assert workflow.success }
+-            )
+-        }
+-    }
+-}
+diff --git a/subworkflows/nf-core/utils_nfschema_plugin/tests/nextflow.config b/subworkflows/nf-core/utils_nfschema_plugin/tests/nextflow.config
+deleted file mode 100644
+index f6537cc..0000000
+--- a/subworkflows/nf-core/utils_nfschema_plugin/tests/nextflow.config
++++ /dev/null
+@@ -1,8 +0,0 @@
+-plugins {
+-    id "nf-schema@2.6.1"
+-}
+-
+-validation {
+-    parametersSchema = "${projectDir}/subworkflows/nf-core/utils_nfschema_plugin/tests/nextflow_schema.json"
+-    monochromeLogs = true
+-}
+diff --git a/subworkflows/nf-core/utils_nfschema_plugin/tests/nextflow_schema.json b/subworkflows/nf-core/utils_nfschema_plugin/tests/nextflow_schema.json
+deleted file mode 100644
+index 331e0d2..0000000
+--- a/subworkflows/nf-core/utils_nfschema_plugin/tests/nextflow_schema.json
++++ /dev/null
+@@ -1,96 +0,0 @@
+-{
+-    "$schema": "https://json-schema.org/draft/2020-12/schema",
+-    "$id": "https://raw.githubusercontent.com/./master/nextflow_schema.json",
+-    "title": ". pipeline parameters",
+-    "description": "",
+-    "type": "object",
+-    "$defs": {
+-        "input_output_options": {
+-            "title": "Input/output options",
+-            "type": "object",
+-            "fa_icon": "fas fa-terminal",
+-            "description": "Define where the pipeline should find input data and save output data.",
+-            "required": ["outdir"],
+-            "properties": {
+-                "validate_params": {
+-                    "type": "boolean",
+-                    "description": "Validate parameters?",
+-                    "default": true,
+-                    "hidden": true
+-                },
+-                "outdir": {
+-                    "type": "string",
+-                    "format": "directory-path",
+-                    "description": "The output directory where the results will be saved. You have to use absolute paths to storage on Cloud infrastructure.",
+-                    "fa_icon": "fas fa-folder-open"
+-                },
+-                "test_data_base": {
+-                    "type": "string",
+-                    "default": "https://raw.githubusercontent.com/nf-core/test-datasets/modules",
+-                    "description": "Base for test data directory",
+-                    "hidden": true
+-                },
+-                "test_data": {
+-                    "type": "string",
+-                    "description": "Fake test data param",
+-                    "hidden": true
+-                }
+-            }
+-        },
+-        "generic_options": {
+-            "title": "Generic options",
+-            "type": "object",
+-            "fa_icon": "fas fa-file-import",
+-            "description": "Less common options for the pipeline, typically set in a config file.",
+-            "help_text": "These options are common to all nf-core pipelines and allow you to customise some of the core preferences for how the pipeline runs.\n\nTypically these options would be set in a Nextflow config file loaded for all pipeline runs, such as `~/.nextflow/config`.",
+-            "properties": {
+-                "help": {
+-                    "type": "boolean",
+-                    "description": "Display help text.",
+-                    "fa_icon": "fas fa-question-circle",
+-                    "hidden": true
+-                },
+-                "version": {
+-                    "type": "boolean",
+-                    "description": "Display version and exit.",
+-                    "fa_icon": "fas fa-question-circle",
+-                    "hidden": true
+-                },
+-                "logo": {
+-                    "type": "boolean",
+-                    "default": true,
+-                    "description": "Display nf-core logo in console output.",
+-                    "fa_icon": "fas fa-image",
+-                    "hidden": true
+-                },
+-                "singularity_pull_docker_container": {
+-                    "type": "boolean",
+-                    "description": "Pull Singularity container from Docker?",
+-                    "hidden": true
+-                },
+-                "publish_dir_mode": {
+-                    "type": "string",
+-                    "default": "copy",
+-                    "description": "Method used to save pipeline results to output directory.",
+-                    "help_text": "The Nextflow `publishDir` option specifies which intermediate files should be saved to the output directory. This option tells the pipeline what method should be used to move these files. See [Nextflow docs](https://www.nextflow.io/docs/latest/process.html#publishdir) for details.",
+-                    "fa_icon": "fas fa-copy",
+-                    "enum": ["symlink", "rellink", "link", "copy", "copyNoFollow", "move"],
+-                    "hidden": true
+-                },
+-                "monochrome_logs": {
+-                    "type": "boolean",
+-                    "description": "Use monochrome_logs",
+-                    "hidden": true
+-                }
+-            }
+-        }
+-    },
+-    "allOf": [
+-        {
+-            "$ref": "#/$defs/input_output_options"
+-        },
+-        {
+-            "$ref": "#/$defs/generic_options"
+-        }
+-    ]
+-}
+-- 
+2.55.0
+
