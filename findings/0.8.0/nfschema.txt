@@ -1,0 +1,24 @@
+25.10.4  demo  bad_enum     exit 1/1  stdout diff lines: 2   same files (1)
+25.10.4  demo  help         exit 0/0  stdout diff lines: 0   
+25.10.4  demo  help_full    exit 0/0  stdout diff lines: 0   
+25.10.4  demo  help_hidden  exit 0/0  stdout diff lines: 0   
+25.10.4  demo  help_input   exit 0/0  stdout diff lines: 0   
+25.10.4  demo  no_outdir    exit 1/1  stdout diff lines: 2   
+25.10.4  tpl   bad_enum     exit 1/1  stdout diff lines: 2   same files (1)
+25.10.4  tpl   help         exit 0/0  stdout diff lines: 0   
+25.10.4  tpl   help_full    exit 0/0  stdout diff lines: 0   
+25.10.4  tpl   help_hidden  exit 0/0  stdout diff lines: 0   
+25.10.4  tpl   help_input   exit 0/0  stdout diff lines: 0   
+25.10.4  tpl   no_outdir    exit 1/1  stdout diff lines: 2   
+26.10.7  demo  bad_enum     exit 1/1  stdout diff lines: 2   same files (1)
+26.10.7  demo  help         exit 0/0  stdout diff lines: 0   
+26.10.7  demo  help_full    exit 0/0  stdout diff lines: 0   
+26.10.7  demo  help_hidden  exit 0/0  stdout diff lines: 0   
+26.10.7  demo  help_input   exit 0/0  stdout diff lines: 0   
+26.10.7  demo  no_outdir    exit 1/1  stdout diff lines: 2   
+26.10.7  tpl   bad_enum     exit 1/1  stdout diff lines: 2   same files (1)
+26.10.7  tpl   help         exit 0/0  stdout diff lines: 0   
+26.10.7  tpl   help_full    exit 0/0  stdout diff lines: 0   
+26.10.7  tpl   help_hidden  exit 0/0  stdout diff lines: 0   
+26.10.7  tpl   help_input   exit 0/0  stdout diff lines: 0   
+26.10.7  tpl   no_outdir    exit 1/1  stdout diff lines: 2   

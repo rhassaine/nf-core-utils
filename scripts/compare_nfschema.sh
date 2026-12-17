@@ -8,7 +8,7 @@ norm() { # drop run-specific values: run names, dates, durations, hashes, run di
     -e 's/[0-9]{4}-[0-9]{2}-[0-9]{2}[ T_][0-9:.\-]+(Z|[+-][0-9:]+)?/DATE/g' \
     -e 's/[A-Z][a-z]{2} [A-Z][a-z]{2} [0-9 ]{2} [0-9:]{8} [A-Z]+ [0-9]{4}/DATE/g' \
     -e 's/revision: [0-9a-f]+/revision: X/; s/[0-9a-f]{2}\/[0-9a-f]{6}/HASH/g' \
-    -e 's#/work/runs/[^ ]*/(demo|tpl)-migrated(-nfschema)?/[a-z_]+#RUNDIR#g' \
+    -e 's#/work/(rn/)?runs/[^ ]*/(demo|tpl)-migrated(-nfschema)?/[a-z_]+#RUNDIR#g' \
     -e 's/(Duration|duration|CPU hours|Succeeded)[^<]*/\1 X/g' \
     -e '/Downloading plugin|plugin .* installed|Launching `/d' "$@"
 }

@@ -1,0 +1,51 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: nfu-kit080-lint
+  namespace: default
+  labels: {app: nfu-kit080-lint, owner: rhassaine}
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 14400
+  template:
+    metadata:
+      labels: {app: nfu-kit080-lint, owner: rhassaine}
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      tolerations:
+        # - {key: <your-node-pool-taint>, operator: Equal, value: "true", effect: NoSchedule}
+      volumes:
+        - name: payload
+          projected:
+            sources:
+              - configMap: {name: nfu-kit080-template-before}
+              - configMap: {name: nfu-kit080-template-after}
+              - configMap: {name: nfu-kit080-template-after-nfschema}
+              - configMap: {name: nfu-kit080-demo-before}
+              - configMap: {name: nfu-kit080-demo-after}
+              - configMap: {name: nfu-kit080-demo-after-nfschema}
+        - {name: runner, configMap: {name: nfu-kit080-lint-runner}}
+        - {name: work, emptyDir: {}}
+      initContainers:
+        - name: download
+          image: curlimages/curl:8.11.1
+          command: [sh, -c, "mkdir -p /work/dist && for v in 26.10.7; do curl -fsSL -o /work/dist/nextflow-$v-dist https://github.com/nextflow-io/nextflow/releases/download/v$v/nextflow-$v-dist || exit 1; done && chmod +x /work/dist/*"]
+          volumeMounts: [{name: work, mountPath: /work}]
+      containers:
+        - name: run
+          image: eclipse-temurin:21-jdk
+          command: [bash, /runner/lint-0.8.0.sh]
+          resources:
+            requests: {cpu: "2", memory: 4Gi, ephemeral-storage: 40Gi}
+            limits: {memory: 48Gi}
+          volumeMounts:
+            - {name: work, mountPath: /work}
+            - {name: payload, mountPath: /payload}
+            - {name: runner, mountPath: /runner}
+        - name: fetch
+          image: busybox:1.36
+          command: [sh, -c, "while [ ! -f /work/DONE ]; do sleep 10; done; sleep 10800"]
+          resources:
+            requests: {cpu: 10m, memory: 16Mi}
+          volumeMounts: [{name: work, mountPath: /work}]

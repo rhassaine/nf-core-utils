@@ -7,7 +7,7 @@ norm() { # drop run-specific values: run names, dates, durations, hashes, paths 
     -e 's/[0-9]{4}-[0-9]{2}-[0-9]{2}[ T_][0-9:.\-]+(Z|[+-][0-9:]+)?/DATE/g' \
     -e 's/[A-Z][a-z]{2} [A-Z][a-z]{2} [0-9 ]{2} [0-9:]{8} [A-Z]+ [0-9]{4}/DATE/g' \
     -e 's/revision: [0-9a-f]+/revision: X/; s/[0-9a-f]{2}\/[0-9a-f]{6}/HASH/g' \
-    -e 's#/work/runs/[^/ ]+/[^/ ]+#RUNDIR#g' -e 's/(Duration|duration)[^<]*/\1 X/g' "$@"
+    -e 's#/work/(r3/)?runs/[^/ ]+/[^/ ]+#RUNDIR#g' -e 's/<samp>[a-z]+_[a-z]+<\/samp>/<samp>RUN<\/samp>/g; s/scriptId:[0-9a-f]+/scriptId:X/' -e 's/(Duration|duration)[^<]*/\1 X/g' "$@"
 }
 for pl in template demo; do
   for v in 26.10.7 25.10.4; do

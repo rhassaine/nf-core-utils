@@ -1,0 +1,118 @@
+
+
+                                          ,--./,-.
+          ___     __   __   __   ___     /,-._.--~\ 
+    |\ | |__  __ /  ` /  \ |__) |__         }  {
+    | \| |       \__, \__/ |  \ |___     \`-._,-`-,
+                                          `._,._,'
+
+    nf-core/tools version 4.2.2 - https://nf-co.re
+
+
+
+WARNING  There was an error running the prettier pre-commit hook.                                                                                                                                       
+         STDOUT:                                                                                                                                                                                        
+         STDERR: error: Failed to install hook `prettier`                                                                                                                                               
+           caused by: Command `/root/.cache/prek/tools/node/v26.15.0@Lithium/bin/npm --version` exited with an error:                                                                                   
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+         exit status: 127                                                                                                                                                                               
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+         node: error while loading shared libraries: libatomic.so.1: cannot open shared object file: No such file or directory                                                                          
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+WARNING  There was an error running the prettier pre-commit hook.                                                                                                                                       
+         STDOUT:                                                                                                                                                                                        
+         STDERR: error: Failed to install hook `prettier`                                                                                                                                               
+           caused by: Command `/root/.cache/prek/tools/node/v26.15.0@Lithium/bin/npm --version` exited with an error:                                                                                   
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+         exit status: 127                                                                                                                                                                               
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+         node: error while loading shared libraries: libatomic.so.1: cannot open shared object file: No such file or directory                                                                          
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+INFO     Testing pipeline: /work/lint/demo-after                                                                                                                                                        
+
+ERROR    Pipeline repository not found in /tmp/tmpnutwbe4f/nf-core-demo                                                                                                                                 
+INFO     Saving metadata file to '/tmp/tmpnutwbe4f/nf-core-demo'                                                                                                                                        
+INFO     Generated container configs for the pipeline.                                                                                                                                                  
+WARNING  There was an error running the prettier pre-commit hook.                                                                                                                                       
+         STDOUT:                                                                                                                                                                                        
+         STDERR: error: Failed to install hook `prettier`                                                                                                                                               
+           caused by: Command `/root/.cache/prek/tools/node/v26.15.0@Lithium/bin/npm --version` exited with an error:                                                                                   
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+         exit status: 127                                                                                                                                                                               
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+         node: error while loading shared libraries: libatomic.so.1: cannot open shared object file: No such file or directory                                                                          
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+INFO     Generated container configs for the pipeline.                                                                                                                                                  
+
+
+
+
+
+
+╭─ [?] 5 Pipeline Tests Ignored ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                                                                                                                                      │
+│ files_exist: File is ignored: assets/sendmail_template.txt                                                                                                                                           │
+│ files_exist: File is ignored: .github/workflows/linting_comment.yml                                                                                                                                  │
+│ files_unchanged: File ignored due to lint config: .github/workflows/branch.yml                                                                                                                       │
+│ files_unchanged: File ignored due to lint config: .github/workflows/linting.yml                                                                                                                      │
+│ files_unchanged: File ignored due to lint config: assets/sendmail_template.txt                                                                                                                       │
+│                                                                                                                                                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ [!] 4 Pipeline Test Warnings ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                                                                                                                                      │
+│ nextflow_config: Config variable not found: manifest.diagram                                                                                                                                         │
+│ nextflow_config: Config manifest.version should end in dev: 1.2.0                                                                                                                                    │
+│ pipeline_todos: TODO string in CONTRIBUTING.md: Add any pipeline specific contribution guidelines here, such as coding styles, procedures, checklists etc.                                           │
+│ nfcore_yml: nf-core version in .nf-core.yml is not set to the latest version. Should be 4.2.2 but was 4.0.2                                                                                          │
+│                                                                                                                                                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ [✗] 4 Pipeline Tests Failed ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                                                                                                                                      │
+│ files_unchanged: .github/workflows/pr-comment.yml does not match the template                                                                                                                        │
+│ files_unchanged: .gitignore does not match the template                                                                                                                                              │
+│ container_configs: conf/containers_conda_lock_files_amd64.config is out of date – please regenerate the container configuration files.                                                               │
+│ container_configs: conf/containers_conda_lock_files_arm64.config is out of date – please regenerate the container configuration files.                                                               │
+│                                                                                                                                                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+╭─ [!] 3 Module Test Warnings ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│             ╷                            ╷                                                                                                                                                           │
+│ Module name │ File path                  │ Test message                                                                                                                                              │
+│╶────────────┼────────────────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╴│
+│ fastqc      │ modules/nf-core/fastqc     │ module_version: New version available                                                                                                                     │
+│ multiqc     │ modules/nf-core/multiqc    │ module_version: New version available                                                                                                                     │
+│ seqtk/trim  │ modules/nf-core/seqtk/trim │ module_version: New version available                                                                                                                     │
+│             ╵                            ╵                                                                                                                                                           │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+╭─ [!] 3 Subworkflow Test Warnings ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│                            ╷                                                        ╷                                                                                                                │
+│ Subworkflow name           │ File path                                              │ Test message                                                                                                   │
+│╶───────────────────────────┼────────────────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────╴│
+│ utils_nfcore_demo_pipeline │ subworkflows/local/utils_nfcore_demo_pipeline/main.nf  │ main_nf_include_used: Included component 'paramsHelp' not used in main.nf                                      │
+│ utils_nfcore_demo_pipeline │ subworkflows/local/utils_nfcore_demo_pipeline/meta.yml │ meta_yml_exists: Subworkflow meta.yml does not exist                                                           │
+│ utils_nfschema_plugin      │ subworkflows/nf-core/utils_nfschema_plugin             │ subworkflow_version: New version available                                                                     │
+│                            ╵                                                        ╵                                                                                                                │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭───────────────────────╮
+│ LINT RESULTS SUMMARY  │
+├───────────────────────┤
+│ [✔] 229 Tests Passed  │
+│ [?]   5 Tests Ignored │
+│ [!]  10 Test Warnings │
+│ [✗]   4 Tests Failed  │
+╰───────────────────────╯
+
+Tip: Some of these linting errors can automatically be resolved with the following command:
+
+    nf-core pipelines lint --dir /work/lint/demo-after  --fix files_unchanged --fix container_configs
+

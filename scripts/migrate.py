@@ -3,7 +3,7 @@
 Usage: python3 migrate.py <pipeline dir> <short name>
 
 Deviations from the guide, each for a reason:
-- the plugin is loaded as nf-core-utils@0.7.0, the build of main (af8031e) installed locally: 1.0.0 is not released;
+- the plugin is loaded as nf-core-utils@0.8.0, the published release (1.0.0 is not released yet);
 - PIPELINE_COMPLETION keeps its take: inputs in workflow.onComplete, as the #145 review suggests (params is null there);
 - .nf-core.yml ignores the removed assets/sendmail_template.txt, or nf-core lint fails on files_exist.
 """
@@ -37,7 +37,7 @@ local = f"subworkflows/local/utils_nfcore_{short}_pipeline/main.nf"
 wf = f"workflows/{short}.nf"
 
 # Requirements: load the plugin
-sub("nextflow.config", r"^plugins \{\n", "plugins {\n    id 'nf-core-utils@0.7.0' // template utilities\n")
+sub("nextflow.config", r"^plugins \{\n", "plugins {\n    id 'nf-core-utils@0.8.0' // template utilities\n")
 
 # Imports, in the file that calls each function
 sub(local, inc("completionEmail", "../../nf-core/utils_nfcore_pipeline"),
